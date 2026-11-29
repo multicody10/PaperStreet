@@ -15,6 +15,14 @@ const logos: Record<SymbolCode, string> = {
   DIS: new URL('./assets/stock-logos/dis.svg', import.meta.url).href,
   INTC: new URL('./assets/stock-logos/intc.svg', import.meta.url).href,
   SPY: new URL('./assets/stock-logos/spy.svg', import.meta.url).href,
+  RELY: new URL('./assets/stock-logos/rely.svg', import.meta.url).href,
+  GRAB: new URL('./assets/stock-logos/grab.svg', import.meta.url).href,
+  SOFI: new URL('./assets/stock-logos/sofi.svg', import.meta.url).href,
+  NU: new URL('./assets/stock-logos/nu.svg', import.meta.url).href,
+  ET: new URL('./assets/stock-logos/et.svg', import.meta.url).href,
+  KEY: new URL('./assets/stock-logos/key.svg', import.meta.url).href,
+  F: new URL('./assets/stock-logos/f.svg', import.meta.url).href,
+  AAL: new URL('./assets/stock-logos/aal.svg', import.meta.url).href,
 };
 
 // One consistent logo renderer across the watchlist, markets and stock pages.

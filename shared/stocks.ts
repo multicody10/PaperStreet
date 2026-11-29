@@ -12,6 +12,14 @@ export const STOCKS = [
   { symbol: 'DIS', name: 'Disney' },
   { symbol: 'INTC', name: 'Intel' },
   { symbol: 'SPY', name: 'S&P 500 ETF' },
+  { symbol: 'RELY', name: 'Remitly' },
+  { symbol: 'GRAB', name: 'Grab' },
+  { symbol: 'SOFI', name: 'SoFi' },
+  { symbol: 'NU', name: 'Nu Holdings' },
+  { symbol: 'ET', name: 'Energy Transfer' },
+  { symbol: 'KEY', name: 'KeyCorp' },
+  { symbol: 'F', name: 'Ford' },
+  { symbol: 'AAL', name: 'American Airlines' },
 ] as const;
 
 export const HISTORY_RANGES = ['1D', '1W', '1M', '3M', '1Y', 'ALL'] as const;

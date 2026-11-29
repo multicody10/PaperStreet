@@ -14,4 +14,12 @@ export const STOCK_PROFILES: Record<SymbolCode, StockProfile> = {
   DIS: { companyName: 'The Walt Disney Company', sector: 'Media & entertainment', summary: 'The Walt Disney Company operates entertainment studios, streaming services, television networks, and theme parks and experiences.', peers: ['NFLX','AMZN'] },
   INTC: { companyName: 'Intel Corporation', sector: 'Semiconductors', summary: 'Intel develops and manufactures processors, computing technologies, and semiconductor products for client, data center, and other markets.', peers: ['AMD','NVDA','MSFT'] },
   SPY: { companyName: 'SPDR S&P 500 ETF Trust', sector: 'S&P 500 index ETF', summary: 'SPDR S&P 500 ETF Trust is an exchange traded fund designed to track the performance of the S&P 500 Index before fees and expenses.', peers: ['AAPL','MSFT','NVDA','AMZN'] },
+  RELY: { companyName: 'Remitly Global, Inc.', sector: 'Financial technology', summary: 'Remitly provides digital international money transfers and related financial services.', peers: ['NU','SOFI','KEY'] },
+  GRAB: { companyName: 'Grab Holdings Limited', sector: 'Mobility & delivery', summary: 'Grab operates a Southeast Asian platform for ride hailing, delivery and digital financial services.', peers: ['AMZN','NU','SOFI'] },
+  SOFI: { companyName: 'SoFi Technologies, Inc.', sector: 'Financial technology', summary: 'SoFi provides digital banking, lending, investment services and financial technology infrastructure.', peers: ['NU','KEY','RELY'] },
+  NU: { companyName: 'Nu Holdings Ltd.', sector: 'Digital banking', summary: 'Nu Holdings provides digital banking, credit and other financial services primarily in Latin America.', peers: ['SOFI','KEY','RELY'] },
+  ET: { companyName: 'Energy Transfer LP', sector: 'Energy infrastructure', summary: 'Energy Transfer owns and operates pipelines, storage and other midstream energy infrastructure.', peers: ['SPY','F'] },
+  KEY: { companyName: 'KeyCorp', sector: 'Banking', summary: 'KeyCorp provides commercial and consumer banking and financial services through KeyBank.', peers: ['SOFI','NU'] },
+  F: { companyName: 'Ford Motor Company', sector: 'Automotive', summary: 'Ford designs and sells vehicles and provides automotive financing and related services.', peers: ['TSLA','SPY'] },
+  AAL: { companyName: 'American Airlines Group Inc.', sector: 'Airlines', summary: 'American Airlines operates domestic and international passenger air transportation services.', peers: ['SPY','F'] },
 };

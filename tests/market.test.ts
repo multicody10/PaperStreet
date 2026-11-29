@@ -9,7 +9,9 @@ test('stock symbols are strictly allowlisted', () => {
   assert.equal(isSymbol('AAPL; DROP TABLE players'), false);
   assert.equal(isSymbol('aapl'), false);
   assert.equal(isSymbol(null), false);
-  assert.equal(STOCKS.length, 12);
+  assert.equal(STOCKS.length, 20);
+  assert.equal(new Set(STOCKS.map(stock => stock.symbol)).size, STOCKS.length);
+  for (const symbol of ['RELY', 'GRAB', 'SOFI', 'NU', 'ET', 'KEY', 'F', 'AAL']) assert.equal(isSymbol(symbol), true);
 });
 test('new accounts start with virtual $1,000', () => assert.equal(STARTING_CASH_CENTS, 100_000));
 test('exchange session respects NY time, DST and major holidays', () => {
@@ -102,5 +104,18 @@ test('history ranges keep candle payloads bounded across multiple years', () => 
     const { startAt, bucketSeconds } = historyQueryWindow(range, now - 4 * 365 * 86400, now);
     assert.ok((now - startAt) / bucketSeconds <= 168);
     assert.ok(bucketSeconds >= 60);
+  }
+});
+
+
+test('expanded catalog has matching stock profiles and navigable trading pages', async () => {
+  const { STOCK_PROFILES } = await import('../src/stockProfiles');
+  const { parseAppHash } = await import('../src/navigation');
+  const now = et('2026-11-20T15:00:00Z');
+  for (const stock of STOCKS) {
+    assert.ok(STOCK_PROFILES[stock.symbol].companyName);
+    assert.ok(STOCK_PROFILES[stock.symbol].peers.every(isSymbol));
+    assert.deepEqual(parseAppHash('#/trade/' + stock.symbol), {view: 'stock', symbol: stock.symbol});
+    assert.equal(parseFinnhubQuote(stock.symbol, {c: 10, pc: 9, t: now}, now).name, stock.name);
   }
 });

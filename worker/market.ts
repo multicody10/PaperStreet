@@ -163,17 +163,73 @@ export async function allQuotes(env: MarketEnv, now = Math.floor(Date.now() / 10
   });
   const cache = new Map(rows.map(row => [row.symbol, row]));
   const found: Quote[] = [];
-  // At most 5 parallel provider refreshes to stay below Workers Free's 6-connection ceiling.
+  // Five concurrent provider calls, with one D1 batch for leases and one for
+  // persisted quotes, history and lease release. This avoids exhausting Free
+  // subrequests as the supported universe grows.
   for (let i = 0; i < STOCKS.length; i += 5) {
-    const settled = await Promise.allSettled(STOCKS.slice(i, i + 5).map(async stock => {
-      const row = cache.get(stock.symbol);
-      const quote = fromStored(stock.symbol, row ?? null, now);
-      if (quote && now - row!.fetched_at < (quote.marketOpen ? MARKET_CACHE_SECONDS : CLOSED_CACHE_SECONDS))
-        return quote;
-      return quoteFor(stock.symbol, env, now, row ?? null);
-    }));
-    for (const result of settled)
-      if (result.status === 'fulfilled') found.push(result.value);
+    const group = STOCKS.slice(i, i + 5).map(({symbol}) => {
+      const row = cache.get(symbol);
+      const previous = fromStored(symbol, row ?? null, now);
+      return {symbol, previous, fresh: !!previous && now - row!.fetched_at < (previous.marketOpen ? MARKET_CACHE_SECONDS : CLOSED_CACHE_SECONDS)};
+    });
+    const pending = group.filter(stock => !stock.fresh);
+    const refreshed = new Map<SymbolCode, Quote>();
+    if (pending.length) {
+      // Each group has its own wall-clock lease; subsequent groups may start
+      // after earlier provider requests have timed out.
+      const leaseNow = Math.max(now, Math.floor(Date.now() / 1000));
+      const leaseUntil = leaseNow + LEASE_SECONDS;
+      const locks = await env.DB.batch<{symbol: string}>(pending.map(({symbol}) =>
+        env.DB.prepare(`INSERT INTO quote_refresh_lock(symbol,lease_until) VALUES(?,?)
+          ON CONFLICT(symbol) DO UPDATE SET lease_until=excluded.lease_until
+          WHERE quote_refresh_lock.lease_until <= ? RETURNING symbol`)
+          .bind(symbol, leaseUntil, leaseNow)));
+      const owned = pending.filter((_, index) => locks[index].results.length > 0);
+      if (owned.length) {
+        const releases = owned.map(({symbol}) => env.DB.prepare(
+          'UPDATE quote_refresh_lock SET lease_until=0 WHERE symbol=? AND lease_until=?').bind(symbol, leaseUntil));
+        try {
+          const results = await Promise.allSettled(owned.map(async ({symbol}) => {
+            const endpoint = new URL('https://finnhub.io/api/v1/quote');
+            endpoint.searchParams.set('symbol', symbol);
+            endpoint.searchParams.set('token', env.FINNHUB_API_KEY!);
+            const response = await fetch(endpoint, {headers: {Accept: 'application/json'}, signal: AbortSignal.timeout(4500)});
+            if (!response.ok) throw new Error(`Provider HTTP ${response.status}`);
+            return parseFinnhubQuote(symbol, await response.json() as ProviderPayload, now);
+          }));
+          const quotes = results.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
+          const writes = quotes.flatMap(quote => [
+            env.DB.prepare(`INSERT INTO quote_cache(symbol,price_cents,previous_close_cents,fetched_at,provider_at,mode,open_cents,high_cents,low_cents)
+              VALUES(?,?,?,?,?,'finnhub',?,?,?) ON CONFLICT(symbol) DO UPDATE SET price_cents=excluded.price_cents,
+              open_cents=excluded.open_cents,high_cents=excluded.high_cents,low_cents=excluded.low_cents,
+              previous_close_cents=excluded.previous_close_cents,fetched_at=excluded.fetched_at,
+              provider_at=excluded.provider_at,mode='finnhub' WHERE excluded.fetched_at >= quote_cache.fetched_at`)
+              .bind(quote.symbol, quote.priceCents, quote.previousCloseCents, now, quote.fetchedAt,
+                quote.sessionBar?.openCents ?? null, quote.sessionBar?.highCents ?? null, quote.sessionBar?.lowCents ?? null),
+            env.DB.prepare('INSERT OR IGNORE INTO quote_history(symbol,observed_at,price_cents) VALUES(?,?,?)')
+              .bind(quote.symbol, quote.fetchedAt, quote.priceCents),
+          ]);
+          await env.DB.batch([...writes, ...releases]);
+          for (const quote of quotes) {
+            refreshed.set(quote.symbol, quote);
+            invalidateMemo('quote:' + quote.symbol);
+            invalidateMemo('history:' + quote.symbol + ':');
+          }
+          if (quotes.length) {
+            invalidateMemo('market:rows');
+            invalidateMemo('market:response');
+            invalidateMemo('leaderboard');
+          }
+        } catch {
+          // Keep previously verified prices if a write fails; leases also expire.
+          await env.DB.batch(releases).catch(() => {});
+        }
+      }
+    }
+    for (const stock of group) {
+      const quote = refreshed.get(stock.symbol) ?? stock.previous;
+      if (quote) found.push(quote);
+    }
   }
   return found;
 }
