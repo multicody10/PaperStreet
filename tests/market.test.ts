@@ -119,3 +119,18 @@ test('expanded catalog has matching stock profiles and navigable trading pages',
     assert.equal(parseFinnhubQuote(stock.symbol, {c: 10, pc: 9, t: now}, now).name, stock.name);
   }
 });
+
+
+test('every stock has a valid market overview sector', async () => {
+  const { readFileSync } = await import('node:fs');
+  const overview = readFileSync(new URL('../src/OverviewPanels.tsx', import.meta.url), 'utf8');
+  const mapping = overview.match(/const sectorFor: Record<SymbolCode, number> = \{([\s\S]*?)\};/)?.[1];
+  const sectors = overview.match(/const sectors = \[([\s\S]*?)\] as const;/)?.[1];
+  assert.ok(mapping && sectors);
+  const count = [...sectors.matchAll(/name: '/g)].length;
+  for (const {symbol} of STOCKS) {
+    const match = mapping.match(new RegExp('\\b' + symbol + ': (\\d+)\\b'));
+    assert.ok(match, 'Missing sector: ' + symbol);
+    assert.ok(Number(match[1]) < count, 'Invalid sector: ' + symbol);
+  }
+});
