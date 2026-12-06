@@ -5,27 +5,32 @@ export function pageCapacity(height:number,rowHeight:number,overhead=0):number {
   return Math.max(1,Math.floor(Math.max(0,height-overhead)/Math.max(1,rowHeight)));
 }
 
+export function isCompactPager(width:number,viewportWidth:number,breakpoint:number,viewportOnly=false):boolean {
+  return viewportWidth<=breakpoint || (!viewportOnly && width<breakpoint);
+}
+
 /** Paginates against actual rendered space, not an assumed fixed screen size. */
-export function FitPager<T>({items,render,rowHeight=62,compactRowHeight=rowHeight,compactBreakpoint=630,overhead=0,empty='Nothing to show',className=''}:{
+export function FitPager<T>({items,render,rowHeight=62,compactRowHeight=rowHeight,compactBreakpoint=630,compactByViewport=false,overhead=0,empty='Nothing to show',className=''}:{
   items:readonly T[]; render:(page:T[],start:number)=>ReactNode;
-  rowHeight?:number;compactRowHeight?:number;compactBreakpoint?:number;overhead?:number;empty?:string;className?:string;
+  rowHeight?:number;compactRowHeight?:number;compactBreakpoint?:number;compactByViewport?:boolean;overhead?:number;empty?:string;className?:string;
 }) {
   const target=useRef<HTMLDivElement|null>(null);
-  const [bounds,setBounds]=useState({height:240,width:800});
+  const [bounds,setBounds]=useState(()=>({height:240,width:800,viewportWidth:window.innerWidth}));
   const [page,setPage]=useState(0);
   useEffect(()=>{
     const el=target.current;
     if (!el) return;
     const measure=()=>setBounds(previous=>{
-      const next={height:el.clientHeight,width:el.clientWidth};
-      return next.height===previous.height&&next.width===previous.width?previous:next;
+      const next={height:el.clientHeight,width:el.clientWidth,viewportWidth:window.innerWidth};
+      return next.height===previous.height&&next.width===previous.width&&next.viewportWidth===previous.viewportWidth?previous:next;
     });
     const observer=new ResizeObserver(measure);
     observer.observe(el);
+    window.addEventListener('resize',measure);
     measure();
-    return ()=>observer.disconnect();
+    return ()=>{observer.disconnect();window.removeEventListener('resize',measure);};
   },[]);
-  const compact=bounds.width<compactBreakpoint || window.innerWidth<=compactBreakpoint;
+  const compact=isCompactPager(bounds.width,bounds.viewportWidth,compactBreakpoint,compactByViewport);
   const size=pageCapacity(bounds.height,compact?compactRowHeight:rowHeight,overhead);
   const pages=Math.max(1,Math.ceil(items.length/size));
   const current=Math.min(page,pages-1);

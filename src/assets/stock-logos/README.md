@@ -1,9 +1,3 @@
-Bundled SVG marks for PaperStreet's fixed stock universe. Most marks are sourced from the Simple Icons project (https://github.com/simple-icons/simple-icons), including Microsoft and Amazon from release 11.0.0 before their removal. Disney uses Tabler Icons' brand-disney outline (https://github.com/tabler/tabler-icons). Microsoft's colored four-square mark and SPY's ticker/price-chart badge are small local SVGs. All files load from the Activity bundle; no third party image services, trackers or runtime network requests are required. Brand marks remain the property of their respective owners.
+Bundled SVG marks for PaperStreet's fixed stock universe. Existing marks are sourced from Simple Icons (https://github.com/simple-icons/simple-icons), including Microsoft and Amazon from release 11.0.0; Disney uses Tabler Icons (https://github.com/tabler/tabler-icons). Microsoft's colored mark and SPY's labeled ETF chart icon are local SVGs.
 
-The eight added tickers use locally generated, neutral ticker badges rather than unofficial reproductions of corporate logos.
-
-The 16 additional equities also use locally generated ticker badges, not corporate logos.
-
-Qualcomm, HP and HPE use locally generated ticker badges in the same style.
-
-The ten requested equities use bundled neutral ticker badges as well.
+The 37 previously generic equity ticker badges were replaced with branded SVGs from https://github.com/ShaadyEmad/ticker-logos/tree/880d2c97ba7b60c3216e4612d48864d9f5f767b5/US%20Market/SVG (assets attributed to Finnhub where marked). Missing viewBox attributes were derived from original dimensions. All marks are bundled; no runtime third-party requests. Brand marks remain the property of their respective owners; this is identification only and does not imply endorsement. The upstream collection does not specify a redistribution license; confirm permissions before public redistribution. SPY retains its distinct ETF identifier rather than a generic SP letter tile.

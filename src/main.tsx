@@ -17,6 +17,7 @@ import { StockTerminal } from './StockTerminal';
 import { TradingDashboard } from './TradingDashboard';
 import { TradeTerminal } from './TradeTerminal';
 import { FitPager, SectionTabs } from './FitPager';
+import { StockMark } from './StockMark';
 import type { Achievement, OrderKind, Prediction, PredictionDirection, QueuedOrder } from '../shared/gameplay';
 import './style.css';
 import './mobile.css';
@@ -419,11 +420,11 @@ function App() {
                     <h2>{tab==='portfolio'?'Positions':'Top traders'}</h2>
                     <span className="count-pill">{tab==='portfolio'?(portfolio?.positions.length??0)+' POSITIONS':leaders.length+' TRADERS'}</span>
                   </div>
-                  {tab==='portfolio' ? <FitPager items={portfolio?.positions??[]} rowHeight={65} compactRowHeight={158} compactBreakpoint={930} overhead={45} empty="No positions."
+                  {tab==='portfolio' ? <FitPager items={portfolio?.positions??[]} rowHeight={60} compactRowHeight={158} compactBreakpoint={930} compactByViewport overhead={34} className="portfolio-positions-pager" empty="No positions."
                     render={items=><div className="responsive-table"><table>
                       <thead><tr><th>Asset</th><th>Shares</th><th>Average cost</th><th>Market value</th><th>Profit / loss</th><th></th></tr></thead>
                       <tbody>{items.map(p=><tr key={p.symbol}>
-                        <td data-label="Asset"><strong>{p.symbol}</strong><small>{p.quote.name}</small></td>
+                        <td data-label="Asset"><span className="portfolio-position-identity"><StockMark symbol={p.symbol}/><span><strong>{p.symbol}</strong><small>{p.quote.name}</small></span></span></td>
                         <td data-label="Shares">{p.shares}{p.short?' short':''}</td>
                         <td data-label="Average cost">{money(Math.round(p.costBasisCents/p.shares))}</td>
                         <td data-label="Market value">{money(p.marketValueCents)}</td>
