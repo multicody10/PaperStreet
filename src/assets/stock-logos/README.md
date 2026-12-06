@@ -5,3 +5,5 @@ The eight added tickers use locally generated, neutral ticker badges rather than
 The 16 additional equities also use locally generated ticker badges, not corporate logos.
 
 Qualcomm, HP and HPE use locally generated ticker badges in the same style.
+
+The ten requested equities use bundled neutral ticker badges as well.

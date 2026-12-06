@@ -42,6 +42,16 @@ const logos: Record<SymbolCode, string> = {
   QCOM: new URL('./assets/stock-logos/qcom.svg', import.meta.url).href,
   HPQ: new URL('./assets/stock-logos/hpq.svg', import.meta.url).href,
   HPE: new URL('./assets/stock-logos/hpe.svg', import.meta.url).href,
+  CAT: new URL('./assets/stock-logos/cat.svg', import.meta.url).href,
+  ASML: new URL('./assets/stock-logos/asml.svg', import.meta.url).href,
+  TXN: new URL('./assets/stock-logos/txn.svg', import.meta.url).href,
+  COST: new URL('./assets/stock-logos/cost.svg', import.meta.url).href,
+  KO: new URL('./assets/stock-logos/ko.svg', import.meta.url).href,
+  MNST: new URL('./assets/stock-logos/mnst.svg', import.meta.url).href,
+  TM: new URL('./assets/stock-logos/tm.svg', import.meta.url).href,
+  MA: new URL('./assets/stock-logos/ma.svg', import.meta.url).href,
+  V: new URL('./assets/stock-logos/v.svg', import.meta.url).href,
+  LIN: new URL('./assets/stock-logos/lin.svg', import.meta.url).href,
 };
 
 // One consistent logo renderer across the watchlist, markets and stock pages.

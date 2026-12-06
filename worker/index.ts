@@ -285,11 +285,17 @@ app.onError((error, c) => {
 export default {
   fetch: app.fetch,
   scheduled(controller: ScheduledController, env: Bindings, ctx: ExecutionContext) {
-    if (!env.FINNHUB_API_KEY) return;
     const now = Math.floor(controller.scheduledTime / 1000);
     // Wrangler's UTC schedule covers both EST and EDT regular sessions.
     // Holidays, early closures and the buffer around those sessions exit without work.
     if (!isUsMarketOpen(now)) return;
+    // A separate invocation prevents quote collection from starving Discord delivery.
+    if (controller.cron === '1-59/5 13-20 * * 1-5') {
+      ctx.waitUntil(deliverTradeNotifications(env, now).catch(()=>
+        console.error('Queued trade announcement dispatch failed')));
+      return;
+    }
+    if (!env.FINNHUB_API_KEY) return;
     ctx.waitUntil((async () => {
       // Reuse collected quotes for margin checks and queued orders; missing prices defer fills.
       const quotes = await allQuotes(env, now).catch(error => {
@@ -299,8 +305,6 @@ export default {
       await liquidateUnderMargin(env, quotes, now).catch(error=>
         console.error('Margin liquidation failed', error instanceof Error ? error.message : 'Unknown'));
       await processQueuedOrders(env, now, quotes);
-      await deliverTradeNotifications(env, now).catch(()=>
-        console.error('Queued trade announcement dispatch failed'));
       // Grade completed sessions on a subsequent open-market run, never while closed.
       await settlePredictions(env, now);
     })().catch(error => {

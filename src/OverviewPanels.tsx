@@ -26,6 +26,7 @@ const sectors = [
   { name: 'Utilities', color: '#70b6f0' },
   { name: 'Consumer staples', color: '#a5bf85' },
   { name: 'Health care', color: '#efadd7' },
+  { name: 'Materials', color: '#d3b0a0' },
 ] as const;
 const sectorFor: Record<SymbolCode, number> = {
   AAPL: 0, MSFT: 0, NVDA: 0, AMD: 0, INTC: 0, GOOGL: 1, META: 1, NFLX: 1, DIS: 1,
@@ -34,6 +35,7 @@ const sectorFor: Record<SymbolCode, number> = {
   PLTR: 0, AI: 0, SOUN: 0, BBAI: 0, AVGO: 0, ARM: 0, TSM: 0, MU: 0,
   SMCI: 0, ORCL: 0, DELL: 0, VRT: 6, CEG: 7, JPM: 4, WMT: 8, LLY: 9,
   QCOM: 0, HPQ: 0, HPE: 0,
+  CAT: 6, ASML: 0, TXN: 0, COST: 8, KO: 8, MNST: 8, TM: 2, MA: 4, V: 4, LIN: 10,
 };
 const stocks = STOCKS.map(stock => ({ ...stock, sector: sectors[sectorFor[stock.symbol]] }));
 

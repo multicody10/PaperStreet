@@ -1,8 +1,8 @@
 import { isBuySide, orderLabel, tradeVerb, displaySideSql } from '../shared/gameplay';
-import { STOCKS, type Trade } from '../shared/stocks';
+import type { Trade } from '../shared/stocks';
 
-// Reserve one external request below the Workers Free limit, even on a cold full-catalog refresh.
-export const MAX_SCHEDULED_NOTIFICATIONS = Math.max(0, Math.min(12, 49 - STOCKS.length));
+// Scheduled notification delivery has its own cron invocation and external request budget.
+export const MAX_SCHEDULED_NOTIFICATIONS = 12;
 import { discordAvatarUrl } from './avatar';
 import type { MarketEnv } from './market';
 import type { SymbolCode } from '../shared/stocks';
@@ -84,7 +84,7 @@ export async function deliverTradeNotifications(
     let code=0,messageId:string|null=null,delay=0;
     try {
       const response=await fetch(`https://discord.com/api/v10/channels/${row.channelId}/messages`,{
-        method:'POST',
+        method:'POST', redirect:'manual',
         headers:{Authorization:`Bot ${env.DISCORD_BOT_TOKEN}`,'Content-Type':'application/json'},
         body:JSON.stringify(tradeMessage({...row,queued:Boolean(row.queued)})),
         signal:AbortSignal.timeout(8000),
