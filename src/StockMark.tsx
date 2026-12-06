@@ -39,6 +39,9 @@ const logos: Record<SymbolCode, string> = {
   JPM: new URL('./assets/stock-logos/jpm.svg', import.meta.url).href,
   WMT: new URL('./assets/stock-logos/wmt.svg', import.meta.url).href,
   LLY: new URL('./assets/stock-logos/lly.svg', import.meta.url).href,
+  QCOM: new URL('./assets/stock-logos/qcom.svg', import.meta.url).href,
+  HPQ: new URL('./assets/stock-logos/hpq.svg', import.meta.url).href,
+  HPE: new URL('./assets/stock-logos/hpe.svg', import.meta.url).href,
 };
 
 // One consistent logo renderer across the watchlist, markets and stock pages.

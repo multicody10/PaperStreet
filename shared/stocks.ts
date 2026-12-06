@@ -36,6 +36,9 @@ export const STOCKS = [
   { symbol: 'JPM', name: 'JPMorgan Chase' },
   { symbol: 'WMT', name: 'Walmart' },
   { symbol: 'LLY', name: 'Eli Lilly' },
+  { symbol: 'QCOM', name: 'Qualcomm' },
+  { symbol: 'HPQ', name: 'HP' },
+  { symbol: 'HPE', name: 'Hewlett Packard Enterprise' },
 ] as const;
 
 export const HISTORY_RANGES = ['1D', '1W', '1M', '3M', '1Y', 'ALL'] as const;

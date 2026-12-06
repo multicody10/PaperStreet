@@ -33,6 +33,7 @@ const sectorFor: Record<SymbolCode, number> = {
   RELY: 4, GRAB: 6, SOFI: 4, NU: 4, ET: 5, KEY: 4, F: 2, AAL: 6,
   PLTR: 0, AI: 0, SOUN: 0, BBAI: 0, AVGO: 0, ARM: 0, TSM: 0, MU: 0,
   SMCI: 0, ORCL: 0, DELL: 0, VRT: 6, CEG: 7, JPM: 4, WMT: 8, LLY: 9,
+  QCOM: 0, HPQ: 0, HPE: 0,
 };
 const stocks = STOCKS.map(stock => ({ ...stock, sector: sectors[sectorFor[stock.symbol]] }));
 

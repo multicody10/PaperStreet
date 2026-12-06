@@ -11,7 +11,7 @@ type DiscordUser = { id?: string; username?: string; avatar?: string | null; dis
 type DiscordInteraction = {
   id?: string; token?: string; application_id?: string; type?: number; channel_id?: string;
   member?: { user?: DiscordUser }; user?: DiscordUser;
-  data?: { type?: number; name?: string };
+  data?: { type?: number; name?: string; custom_id?: string; component_type?: number };
 };
 type DiscordEmbed = {
   title?: string; description?: string; color?: number;
@@ -129,6 +129,23 @@ async function completePortfolioCommand(
   }
 }
 
+const PLAY_BUTTON_ID = 'paperstreet:play';
+const validToken = (token: unknown): token is string => typeof token === 'string' && /^[A-Za-z0-9._-]{12,512}$/.test(token);
+
+async function postPlayInvitation(appId: string, token: string): Promise<void> {
+  try {
+    const response = await fetch(`https://discord.com/api/v10/webhooks/${appId}/${token}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'manual',
+      body: JSON.stringify({
+        embeds: [{ title: 'PaperStreet', description: `Trade real market prices with virtual cash. Start with **${money(STARTING_CASH_CENTS)}** and compete with other traders.`, color: 0x31d49d }],
+        components: [{ type: 1, components: [{ type: 2, style: 3, label: 'Play', custom_id: PLAY_BUTTON_ID }] }],
+        allowed_mentions: { parse: [] },
+      }), signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) console.error('PaperStreet invitation: Discord HTTP', response.status);
+  } catch { console.error('PaperStreet invitation: Discord request failed'); }
+}
+
 export async function portfolioInteraction(
   request: Request, env: DiscordCommandEnv, ctx: Pick<ExecutionContext, 'waitUntil'>,
 ): Promise<Response> {
@@ -136,12 +153,15 @@ export async function portfolioInteraction(
   if (!interaction) return new Response('Invalid Discord signature', { status: 401 });
   if (interaction.type === 1) return Response.json({ type: 1 });
 
-  // Both the APP_HANDLER primary entry point and /paperstreet launch the
-  // Activity without sending a message or requiring a channel invitation.
-  // Requests are already authenticated by Discord's Ed25519 signature.
-  if (interaction.type === 2 && interaction.application_id === env.DISCORD_CLIENT_ID &&
-      (interaction.data?.type === 4 ||
-       (interaction.data?.type === 1 && interaction.data.name === 'paperstreet'))) {
+  // Only the explicit slash command announces a game. Entry point and invitation
+  // button interactions launch silently and never create another invitation.
+  const slashLaunch = interaction.type === 2 && interaction.data?.type === 1 &&
+    interaction.data.name === 'paperstreet';
+  const entryLaunch = interaction.type === 2 && interaction.data?.type === 4;
+  const buttonLaunch = interaction.type === 3 && interaction.data?.component_type === 2 &&
+    interaction.data.custom_id === PLAY_BUTTON_ID;
+  if (typeof interaction.application_id === 'string' && interaction.application_id === env.DISCORD_CLIENT_ID &&
+      (slashLaunch || entryLaunch || buttonLaunch)) {
     const launchUser = interaction.member?.user?.id ?? interaction.user?.id;
     if (discordSnowflake(launchUser) && discordSnowflake(interaction.channel_id)) {
       ctx.waitUntil(env.DB.prepare(`INSERT INTO activity_launch_channels(user_id,channel_id,verified_at)
@@ -149,6 +169,27 @@ export async function portfolioInteraction(
         DO UPDATE SET verified_at=excluded.verified_at`)
         .bind(launchUser,interaction.channel_id).run().then(()=>undefined).catch(()=>
           console.error('PaperStreet launch channel persistence failed')));
+    }
+    if (slashLaunch && discordSnowflake(interaction.id) && validToken(interaction.token)) {
+      // Acknowledge the launch via Discord REST first, so the followup cannot race
+      // the initial interaction response. A successful REST callback requires HTTP 202 here.
+      try {
+        const launch = await fetch(`https://discord.com/api/v10/interactions/${interaction.id}/${interaction.token}/callback`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'manual',
+          body: JSON.stringify({ type: 12 }), signal: AbortSignal.timeout(1800),
+        });
+        if (launch.ok) {
+          ctx.waitUntil(postPlayInvitation(interaction.application_id, interaction.token));
+          return new Response(null, { status: 202 });
+        }
+        // If already acknowledged, do not risk a duplicate invitation.
+        if (launch.status === 400) {
+          const error = await launch.json().catch(()=>null) as {code?:number}|null;
+          if (error?.code === 40060) return new Response(null, {status:202});
+        }
+        console.error('PaperStreet slash launch: Discord HTTP', launch.status);
+      } catch { console.error('PaperStreet slash launch: Discord request failed'); }
+      // Preserve the original launch behavior if the REST acknowledgement fails.
     }
     return Response.json({ type: 12 });
   }

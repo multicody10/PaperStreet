@@ -1,5 +1,8 @@
 import { isBuySide, orderLabel, tradeVerb, displaySideSql } from '../shared/gameplay';
-import type { Trade } from '../shared/stocks';
+import { STOCKS, type Trade } from '../shared/stocks';
+
+// Reserve one external request below the Workers Free limit, even on a cold full-catalog refresh.
+export const MAX_SCHEDULED_NOTIFICATIONS = Math.max(0, Math.min(12, 49 - STOCKS.length));
 import { discordAvatarUrl } from './avatar';
 import type { MarketEnv } from './market';
 import type { SymbolCode } from '../shared/stocks';
@@ -63,11 +66,13 @@ export async function deliverTradeNotifications(
   env:TradeNotificationEnv, now=Math.floor(Date.now()/1000), onlyTradeId?:number,
 ):Promise<number> {
   if (!env.DISCORD_BOT_TOKEN) return 0;
+  const limit = onlyTradeId ? 1 : MAX_SCHEDULED_NOTIFICATIONS;
+  if (!limit) return 0;
   const {results} = await env.DB.prepare(query+` WHERE
     ((n.status='PENDING' AND n.retry_at<=?) OR
      (n.status='PROCESSING' AND n.claimed_at<?))
-    ${onlyTradeId?'AND n.trade_id=?':''} ORDER BY n.trade_id LIMIT 12`)
-    .bind(now,now-150,...(onlyTradeId?[onlyTradeId]:[])).all<Row>();
+    ${onlyTradeId?'AND n.trade_id=?':''} ORDER BY n.trade_id LIMIT ?`)
+    .bind(now,now-150,...(onlyTradeId?[onlyTradeId]:[]),limit).all<Row>();
   let delivered=0;
   for (const row of results) {
     if (!discordSnowflake(row.channelId)||!discordSnowflake(row.userId)) continue;

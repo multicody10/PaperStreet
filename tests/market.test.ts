@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { historyQueryWindow, isUsMarketOpen, isHistoryRange, isQuoteExecutable, parseFinnhubQuote } from '../worker/market';
 import { STOCKS, isSymbol, STARTING_CASH_CENTS } from '../shared/stocks';
+import { MAX_SCHEDULED_NOTIFICATIONS } from '../worker/trade-notifications';
 
 const et = (date: string) => Math.floor(Date.parse(date) / 1000);
 test('stock symbols are strictly allowlisted', () => {
@@ -9,10 +10,11 @@ test('stock symbols are strictly allowlisted', () => {
   assert.equal(isSymbol('AAPL; DROP TABLE players'), false);
   assert.equal(isSymbol('aapl'), false);
   assert.equal(isSymbol(null), false);
-  assert.equal(STOCKS.length, 36);
-  assert.ok(STOCKS.length + 12 <= 50, 'Leave room for Discord notification requests in scheduled runs');
+  assert.equal(STOCKS.length, 39);
+  assert.equal(MAX_SCHEDULED_NOTIFICATIONS, 10);
+  assert.ok(STOCKS.length + MAX_SCHEDULED_NOTIFICATIONS <= 49, 'Leave room for Discord notification requests in scheduled runs');
   assert.equal(new Set(STOCKS.map(stock => stock.symbol)).size, STOCKS.length);
-  for (const symbol of ['RELY', 'GRAB', 'SOFI', 'NU', 'ET', 'KEY', 'F', 'AAL', 'PLTR', 'AI', 'SOUN', 'BBAI', 'AVGO', 'ARM', 'TSM', 'MU', 'SMCI', 'ORCL', 'DELL', 'VRT', 'CEG', 'JPM', 'WMT', 'LLY']) assert.equal(isSymbol(symbol), true);
+  for (const symbol of ['RELY', 'GRAB', 'SOFI', 'NU', 'ET', 'KEY', 'F', 'AAL', 'PLTR', 'AI', 'SOUN', 'BBAI', 'AVGO', 'ARM', 'TSM', 'MU', 'SMCI', 'ORCL', 'DELL', 'VRT', 'CEG', 'JPM', 'WMT', 'LLY', 'QCOM', 'HPQ', 'HPE']) assert.equal(isSymbol(symbol), true);
 });
 test('new accounts start with virtual $1,000', () => assert.equal(STARTING_CASH_CENTS, 100_000));
 test('exchange session respects NY time, DST and major holidays', () => {
