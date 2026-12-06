@@ -144,22 +144,67 @@ test('wrong command or other application cannot return another user\'s holdings'
   }
 });
 
-test('signed Play and /paperstreet launch without posting Game Invitations', async () => {
+test('entry point and Play button launch silently for every user and context', async t => {
   const env = { DISCORD_PUBLIC_KEY: keyHex, DISCORD_CLIENT_ID: appId, DB: {} as D1Database };
-  const ctx = { waitUntil() { throw new Error('Launch must not schedule a message'); } } as Pick<ExecutionContext, 'waitUntil'>;
+  const ctx = { waitUntil() { throw new Error('Silent launch must not schedule a message'); } } as Pick<ExecutionContext, 'waitUntil'>;
+  t.mock.method(globalThis, 'fetch', async () => { throw new Error('Silent launch must not call Discord REST'); });
   for (const context of [0, 1, 2]) {
-    for (const command of [{ type: 4, name: 'Launch' }, {type: 1, name: 'paperstreet'}]) {
+    for (const interaction of [
+      { type: 2, data: { type: 4, name: 'Launch' } },
+      { type: 3, data: { component_type: 2, custom_id: 'paperstreet:play' } },
+    ]) {
       const response = await portfolioInteraction(signed({
-        type: 2, context, application_id: appId, token: 'valid-interaction-token-12345',
-        data: command,
+        ...interaction, context, application_id: appId, id, token: 'valid-interaction-token-12345',
+        user: { id: '999999999999999999' },
       }), env, ctx);
       assert.equal(response.status, 200);
       assert.deepEqual(await response.json(), {type: 12});
     }
   }
-  const otherApp = await portfolioInteraction(signed({
-    type: 2, application_id: '333333333333333333',
-    token: 'valid-interaction-token-12345', data: {type: 1, name: 'paperstreet'},
-  }), env, ctx);
-  assert.equal((await otherApp.json() as {type: number}).type, 4);
+  for (const interaction of [
+    {type:2, application_id:'333333333333333333', data:{type:1,name:'paperstreet'}},
+    {type:3, application_id:'333333333333333333', data:{component_type:2,custom_id:'paperstreet:play'}},
+    {type:3, application_id:appId, data:{component_type:2,custom_id:'unrelated'}},
+  ]) {
+    const response = await portfolioInteraction(signed(interaction), env, ctx);
+    assert.equal((await response.json() as {type:number}).type, 4);
+  }
+});
+
+test('/paperstreet opens the game first and sends exactly one public Play invitation', async t => {
+  const env = { DISCORD_PUBLIC_KEY: keyHex, DISCORD_CLIENT_ID: appId, DB: {} as D1Database };
+  const calls: {url:string; method:string; body:any}[] = [];
+  t.mock.method(globalThis,'fetch',async (input:RequestInfo|URL, init?:RequestInit) => {
+    calls.push({url:String(input),method:init?.method??'GET',body:JSON.parse(String(init?.body))});
+    return calls.length % 2 === 1 ? new Response(null,{status:204}) : Response.json({id:'888888888888888888'});
+  });
+  for (const context of [0,1,2]) {
+    const tasks:Promise<unknown>[] = [];
+    const token = 'valid-interaction-token-12345';
+    const response = await portfolioInteraction(signed({type:2,context,application_id:appId,
+      id,token,user:{id},data:{type:1,name:'paperstreet'}}),env,{waitUntil(task){tasks.push(task);}});
+    assert.equal(response.status,202);
+    assert.equal(tasks.length,1);
+    await Promise.all(tasks);
+    const [launch, invite] = calls.slice(-2);
+    assert.equal(launch.url,'https://discord.com/api/v10/interactions/'+id+'/'+token+'/callback');
+    assert.deepEqual(launch.body,{type:12});
+    assert.equal(invite.url,'https://discord.com/api/v10/webhooks/'+appId+'/'+token);
+    assert.equal(invite.method,'POST');
+    assert.equal(invite.body.flags,undefined);
+    assert.deepEqual(invite.body.allowed_mentions,{parse:[]});
+    assert.deepEqual(invite.body.components,[{type:1,components:[{type:2,style:3,label:'Play',custom_id:'paperstreet:play'}]}]);
+  }
+  assert.equal(calls.length,6);
+});
+
+test('failed slash launch acknowledgement falls back to silent launch without an invitation', async t => {
+  const env = { DISCORD_PUBLIC_KEY: keyHex, DISCORD_CLIENT_ID: appId, DB: {} as D1Database };
+  let calls=0;
+  t.mock.method(globalThis,'fetch',async()=>{calls++;return new Response(null,{status:503});});
+  const response=await portfolioInteraction(signed({type:2,application_id:appId,id,
+    token:'valid-interaction-token-12345',data:{type:1,name:'paperstreet'}}),env,
+    {waitUntil(){throw new Error('Failed launch must not announce');}});
+  assert.deepEqual(await response.json(),{type:12});
+  assert.equal(calls,1);
 });
