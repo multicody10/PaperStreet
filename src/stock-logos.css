@@ -23,3 +23,16 @@
   .app-shell .trade-market-table-symbol>.stock-mark-logo{width:20px;height:20px}
   .app-shell .stock-terminal-related-row>.stock-mark-logo{width:21px;height:21px}
 }
+
+/* Portfolio's desktop table matches the pager's 60px row and 34px header budget. */
+.app-shell .portfolio-position-identity{display:flex;align-items:center;gap:9px;min-width:0}
+.app-shell .portfolio-position-identity>.stock-mark-logo{width:28px;height:28px}
+.app-shell .portfolio-position-identity>span:last-child{min-width:0}
+@media(min-width:931px){
+  .app-shell .portfolio-positions-pager .responsive-table thead tr{height:34px}
+  .app-shell .portfolio-positions-pager .responsive-table tbody tr{height:60px}
+  .app-shell .portfolio-positions-pager .responsive-table td{padding:7px 10px}
+  .app-shell .portfolio-positions-pager .responsive-table th{padding:5px 10px}
+  .app-shell .portfolio-position-identity small{max-width:clamp(70px,12vw,170px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(max-width:930px){.app-shell .portfolio-position-identity>.stock-mark-logo{width:24px;height:24px}}

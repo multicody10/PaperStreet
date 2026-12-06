@@ -14,6 +14,7 @@ test('each available ticker has a bundled SVG logo mapped by the shared StockMar
     assert.match(icon, /viewBox=/);
     assert.match(component, new RegExp('\\b' + symbol + ": new URL\\('\\./assets/stock-logos/" + symbol.toLowerCase() + "\\.svg'"));
     assert.doesNotMatch(icon, /<script|onload=|href="https?:/i);
+    if (symbol !== 'SPY') assert.doesNotMatch(icon, /<text\b/i, `${symbol} must use a brand mark, not a text badge`);
   }
   assert.match(component, /<img src=\{logos\[symbol\]\}/);
   assert.doesNotMatch(component, /cdn\.|https?:/);
@@ -31,6 +32,7 @@ test('watchlist, market directory, stock header, related stocks and holdings use
   assert.match(stock, /<StockMark symbol=\{q.symbol\} className="stock-terminal-peer-badge"/);
   assert.doesNotMatch(trade, /q\.symbol\.slice\(0,2\)/);
   assert.doesNotMatch(stock, /p\.symbol\.slice\(0,2\)/);
+  assert.match(read('src/main.tsx'), /<StockMark symbol=\{p.symbol\}\/>/);
   const styles=read('src/stock-logos.css');
   assert.match(styles, /stock-mark-logo img/);
   assert.match(read('src/main.tsx'), /import '\.\/stock-logos\.css'/);

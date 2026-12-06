@@ -122,7 +122,7 @@ export async function quoteFor(
       const endpoint = new URL('https://finnhub.io/api/v1/quote');
       endpoint.searchParams.set('symbol', symbol);
       endpoint.searchParams.set('token', env.FINNHUB_API_KEY!);
-      const response = await fetch(endpoint, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(4500) });
+      const response = await fetch(endpoint, { redirect: 'manual', headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(4500) });
       if (!response.ok) throw new Error(`Provider HTTP ${response.status}`);
       const quote = parseFinnhubQuote(symbol, await response.json() as ProviderPayload, now);
       await env.DB.prepare(`INSERT INTO quote_cache(symbol,price_cents,previous_close_cents,fetched_at,provider_at,mode,open_cents,high_cents,low_cents)
@@ -195,7 +195,7 @@ export async function allQuotes(env: MarketEnv, now = Math.floor(Date.now() / 10
             const endpoint = new URL('https://finnhub.io/api/v1/quote');
             endpoint.searchParams.set('symbol', symbol);
             endpoint.searchParams.set('token', env.FINNHUB_API_KEY!);
-            const response = await fetch(endpoint, {headers: {Accept: 'application/json'}, signal: AbortSignal.timeout(4500)});
+            const response = await fetch(endpoint, {redirect: 'manual', headers: {Accept: 'application/json'}, signal: AbortSignal.timeout(4500)});
             if (!response.ok) throw new Error(`Provider HTTP ${response.status}`);
             return parseFinnhubQuote(symbol, await response.json() as ProviderPayload, now);
           }));

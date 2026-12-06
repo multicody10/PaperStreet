@@ -39,6 +39,16 @@ export const STOCKS = [
   { symbol: 'QCOM', name: 'Qualcomm' },
   { symbol: 'HPQ', name: 'HP' },
   { symbol: 'HPE', name: 'Hewlett Packard Enterprise' },
+  { symbol: 'CAT', name: 'Caterpillar' },
+  { symbol: 'ASML', name: 'ASML' },
+  { symbol: 'TXN', name: 'Texas Instruments' },
+  { symbol: 'COST', name: 'Costco' },
+  { symbol: 'KO', name: 'Coca-Cola' },
+  { symbol: 'MNST', name: 'Monster Beverage' },
+  { symbol: 'TM', name: 'Toyota' },
+  { symbol: 'MA', name: 'Mastercard' },
+  { symbol: 'V', name: 'Visa' },
+  { symbol: 'LIN', name: 'Linde' },
 ] as const;
 
 export const HISTORY_RANGES = ['1D', '1W', '1M', '3M', '1Y', 'ALL'] as const;

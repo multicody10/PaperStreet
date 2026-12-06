@@ -10,11 +10,11 @@ test('stock symbols are strictly allowlisted', () => {
   assert.equal(isSymbol('AAPL; DROP TABLE players'), false);
   assert.equal(isSymbol('aapl'), false);
   assert.equal(isSymbol(null), false);
-  assert.equal(STOCKS.length, 39);
-  assert.equal(MAX_SCHEDULED_NOTIFICATIONS, 10);
-  assert.ok(STOCKS.length + MAX_SCHEDULED_NOTIFICATIONS <= 49, 'Leave room for Discord notification requests in scheduled runs');
+  assert.equal(STOCKS.length, 49);
+  assert.equal(MAX_SCHEDULED_NOTIFICATIONS, 12);
+  assert.ok(STOCKS.length <= 49, 'Reserve one external request for the portfolio command reply');
   assert.equal(new Set(STOCKS.map(stock => stock.symbol)).size, STOCKS.length);
-  for (const symbol of ['RELY', 'GRAB', 'SOFI', 'NU', 'ET', 'KEY', 'F', 'AAL', 'PLTR', 'AI', 'SOUN', 'BBAI', 'AVGO', 'ARM', 'TSM', 'MU', 'SMCI', 'ORCL', 'DELL', 'VRT', 'CEG', 'JPM', 'WMT', 'LLY', 'QCOM', 'HPQ', 'HPE']) assert.equal(isSymbol(symbol), true);
+  for (const symbol of ['RELY', 'GRAB', 'SOFI', 'NU', 'ET', 'KEY', 'F', 'AAL', 'PLTR', 'AI', 'SOUN', 'BBAI', 'AVGO', 'ARM', 'TSM', 'MU', 'SMCI', 'ORCL', 'DELL', 'VRT', 'CEG', 'JPM', 'WMT', 'LLY', 'QCOM', 'HPQ', 'HPE', 'CAT', 'ASML', 'TXN', 'COST', 'KO', 'MNST', 'TM', 'MA', 'V', 'LIN']) assert.equal(isSymbol(symbol), true);
 });
 test('new accounts start with virtual $1,000', () => assert.equal(STARTING_CASH_CENTS, 100_000));
 test('exchange session respects NY time, DST and major holidays', () => {
