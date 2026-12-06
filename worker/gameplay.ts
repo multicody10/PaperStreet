@@ -82,7 +82,7 @@ export async function cancelOrder(env: MarketEnv, userId: string, id: number): P
   return !!result;
 }
 
-export async function processQueuedOrders(env: MarketEnv, now = Math.floor(Date.now()/1000)): Promise<number> {
+export async function processQueuedOrders(env: MarketEnv, now = Math.floor(Date.now()/1000), collected?: readonly Quote[]): Promise<number> {
   if (!isUsMarketOpen(now) || !env.FINNHUB_API_KEY) return 0;
   await env.DB.prepare("UPDATE queued_orders SET status='PENDING',claimed_at=NULL WHERE status='PROCESSING' AND claimed_at < ?").bind(now-120).run();
   const { results } = await env.DB.prepare("SELECT " + orderColumns + " FROM queued_orders WHERE status='PENDING' ORDER BY last_checked_at,created_at,id LIMIT 40").all<OrderRow>();
@@ -90,8 +90,9 @@ export async function processQueuedOrders(env: MarketEnv, now = Math.floor(Date.
   // Round-robin through open orders so old untriggered limits cannot starve new market orders.
   await env.DB.prepare("UPDATE queued_orders SET last_checked_at=? WHERE status='PENDING' AND id IN (" +
     results.map(() => '?').join(',') + ")").bind(now,...results.map(r=>r.id)).run();
-  const quotes = new Map<SymbolCode, Quote>();
-  for (const row of results) {
+  const quotes = new Map<SymbolCode, Quote>(collected?.map(q => [q.symbol, q] as const) ?? []);
+  // The scheduled collector already attempted each symbol; missing quotes defer fills.
+  if (!collected) for (const row of results) {
     if (!isSymbol(row.symbol)) continue;
     if (!quotes.has(row.symbol)) {
       try { quotes.set(row.symbol, await quoteFor(row.symbol,env,now)); } catch { continue; }

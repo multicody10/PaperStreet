@@ -45,6 +45,10 @@ function dbWithPortfolio(userId = id, hasPlayer = true) {
           if (sql.includes('FROM holdings')) return {
             results: hasPlayer ? [{ symbol: 'AAPL', shares: 2, cost_basis_cents: 20_000 }] : [],
           };
+          if (sql.includes('FROM quote_cache')) return { results: [{
+            symbol: 'AAPL', price_cents: 12_000, previous_close_cents: 11_500, fetched_at: now,
+            provider_at: now, mode: 'finnhub', open_cents: null, high_cents: null, low_cents: null,
+          }] };
           return { results: [] };
         },
       };

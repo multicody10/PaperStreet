@@ -9,9 +9,10 @@ test('stock symbols are strictly allowlisted', () => {
   assert.equal(isSymbol('AAPL; DROP TABLE players'), false);
   assert.equal(isSymbol('aapl'), false);
   assert.equal(isSymbol(null), false);
-  assert.equal(STOCKS.length, 20);
+  assert.equal(STOCKS.length, 36);
+  assert.ok(STOCKS.length + 12 <= 50, 'Leave room for Discord notification requests in scheduled runs');
   assert.equal(new Set(STOCKS.map(stock => stock.symbol)).size, STOCKS.length);
-  for (const symbol of ['RELY', 'GRAB', 'SOFI', 'NU', 'ET', 'KEY', 'F', 'AAL']) assert.equal(isSymbol(symbol), true);
+  for (const symbol of ['RELY', 'GRAB', 'SOFI', 'NU', 'ET', 'KEY', 'F', 'AAL', 'PLTR', 'AI', 'SOUN', 'BBAI', 'AVGO', 'ARM', 'TSM', 'MU', 'SMCI', 'ORCL', 'DELL', 'VRT', 'CEG', 'JPM', 'WMT', 'LLY']) assert.equal(isSymbol(symbol), true);
 });
 test('new accounts start with virtual $1,000', () => assert.equal(STARTING_CASH_CENTS, 100_000));
 test('exchange session respects NY time, DST and major holidays', () => {

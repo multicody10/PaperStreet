@@ -210,8 +210,11 @@ app.get('/api/achievements', async c =>
   noStore({achievements:await getAchievements(c.env,c.get('userId'))}));
 
 app.get('/api/leaderboard', async c => {
-  const quotes = await allQuotes(c.env);
-  if (quotes.length !== STOCKS.length || quotes.some(q => q.stale))
+  // Only missing or stale prices for actual holdings can affect ranking accuracy.
+  const { results: held } = await c.env.DB.prepare('SELECT symbol FROM holdings WHERE shares > 0 UNION SELECT symbol FROM short_positions WHERE shares > 0').all<{ symbol: string }>();
+  const selected = new Set(held.map(row => row.symbol).filter(isSymbol));
+  const quotes = await allQuotes(c.env, Math.floor(Date.now() / 1000), selected);
+  if (selected.size !== held.length || quotes.length !== selected.size || quotes.some(q => q.stale))
     return noStore({ error: 'Leaderboard unavailable while market quotes are stale' }, 503);
   const leaders = await memoized('leaderboard', 15000, async (): Promise<Leader[]> => {
     const { results } = await c.env.DB.prepare(`SELECT p.user_id AS userId, p.display_name AS displayName,
@@ -288,14 +291,14 @@ export default {
     // Holidays, early closures and the buffer around those sessions exit without work.
     if (!isUsMarketOpen(now)) return;
     ctx.waitUntil((async () => {
-      // Keep failures in the quote collector from preventing queued-order processing.
+      // Reuse collected quotes for margin checks and queued orders; missing prices defer fills.
       const quotes = await allQuotes(env, now).catch(error => {
         console.error('Quote collection failed', error instanceof Error ? error.message : 'Unknown');
         return [];
       });
       await liquidateUnderMargin(env, quotes, now).catch(error=>
         console.error('Margin liquidation failed', error instanceof Error ? error.message : 'Unknown'));
-      await processQueuedOrders(env, now);
+      await processQueuedOrders(env, now, quotes);
       await deliverTradeNotifications(env, now).catch(()=>
         console.error('Queued trade announcement dispatch failed'));
       // Grade completed sessions on a subsequent open-market run, never while closed.

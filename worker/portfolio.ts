@@ -1,6 +1,6 @@
 import { discordAvatarUrl } from './avatar';
-import { quoteFor, type MarketEnv } from './market';
-import { isSymbol, type Portfolio, type Position, type Quote, type SymbolCode } from '../shared/stocks';
+import { allQuotes, type MarketEnv } from './market';
+import { isSymbol, type Portfolio, type Position, type SymbolCode } from '../shared/stocks';
 
 type PlayerRow = {
   display_name: string; cash_cents: number; starting_cash_cents: number;
@@ -18,20 +18,19 @@ export async function loadPortfolio(userId: string, env: MarketEnv):
 
   const { results } = await env.DB.prepare(`SELECT symbol,shares,cost_basis_cents,0 AS short
     FROM holdings WHERE user_id=? UNION ALL SELECT symbol,shares,cost_basis_cents,1 AS short FROM short_positions WHERE user_id=? ORDER BY symbol`).bind(userId,userId).all<HoldingRow>();
-  const quotes: Quote[] = [];
-  // Limit concurrent D1/provider operations within Cloudflare Free's connection budget.
-  for (let i = 0; i < results.length; i += 4) {
-    const batch = results.slice(i, i + 4);
-    if (!batch.every(row => isSymbol(row.symbol))) throw new Error('Unsupported holding symbol');
-    quotes.push(...await Promise.all(batch.map(row => quoteFor(row.symbol, env))));
-  }
-  const positions: Position[] = results.map((holding, i) => {
-    const marketValueCents = holding.shares * quotes[i].priceCents;
+  if (!results.every(row => isSymbol(row.symbol))) throw new Error('Unsupported holding symbol');
+  // Batch quote reads and refreshes for diversified portfolios instead of one D1 request per holding.
+  const selected = new Set(results.map(row => row.symbol));
+  const quotes = new Map((await allQuotes(env, Math.floor(Date.now() / 1000), selected)).map(quote => [quote.symbol, quote]));
+  if (quotes.size !== selected.size) throw new Error('Verified holding quote unavailable');
+  const positions: Position[] = results.map(holding => {
+    const quote = quotes.get(holding.symbol)!;
+    const marketValueCents = holding.shares * quote.priceCents;
     return {
       symbol: holding.symbol, shares: holding.shares,
       costBasisCents: holding.cost_basis_cents, marketValueCents,
       short: !!holding.short, capitalCents: holding.short ? 2*holding.cost_basis_cents-marketValueCents : marketValueCents,
-      profitCents: holding.short ? holding.cost_basis_cents-marketValueCents : marketValueCents-holding.cost_basis_cents, quote: quotes[i],
+      profitCents: holding.short ? holding.cost_basis_cents-marketValueCents : marketValueCents-holding.cost_basis_cents, quote,
     };
   });
   const investedCents = positions.reduce((total, position) => total + (position.capitalCents ?? position.marketValueCents), 0);
