@@ -3,3 +3,5 @@ Bundled SVG marks for PaperStreet's fixed stock universe. Most marks are sourced
 The eight added tickers use locally generated, neutral ticker badges rather than unofficial reproductions of corporate logos.
 
 The 16 additional equities also use locally generated ticker badges, not corporate logos.
+
+Qualcomm, HP and HPE use locally generated ticker badges in the same style.
