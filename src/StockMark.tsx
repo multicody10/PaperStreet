@@ -23,6 +23,22 @@ const logos: Record<SymbolCode, string> = {
   KEY: new URL('./assets/stock-logos/key.svg', import.meta.url).href,
   F: new URL('./assets/stock-logos/f.svg', import.meta.url).href,
   AAL: new URL('./assets/stock-logos/aal.svg', import.meta.url).href,
+  PLTR: new URL('./assets/stock-logos/pltr.svg', import.meta.url).href,
+  AI: new URL('./assets/stock-logos/ai.svg', import.meta.url).href,
+  SOUN: new URL('./assets/stock-logos/soun.svg', import.meta.url).href,
+  BBAI: new URL('./assets/stock-logos/bbai.svg', import.meta.url).href,
+  AVGO: new URL('./assets/stock-logos/avgo.svg', import.meta.url).href,
+  ARM: new URL('./assets/stock-logos/arm.svg', import.meta.url).href,
+  TSM: new URL('./assets/stock-logos/tsm.svg', import.meta.url).href,
+  MU: new URL('./assets/stock-logos/mu.svg', import.meta.url).href,
+  SMCI: new URL('./assets/stock-logos/smci.svg', import.meta.url).href,
+  ORCL: new URL('./assets/stock-logos/orcl.svg', import.meta.url).href,
+  DELL: new URL('./assets/stock-logos/dell.svg', import.meta.url).href,
+  VRT: new URL('./assets/stock-logos/vrt.svg', import.meta.url).href,
+  CEG: new URL('./assets/stock-logos/ceg.svg', import.meta.url).href,
+  JPM: new URL('./assets/stock-logos/jpm.svg', import.meta.url).href,
+  WMT: new URL('./assets/stock-logos/wmt.svg', import.meta.url).href,
+  LLY: new URL('./assets/stock-logos/lly.svg', import.meta.url).href,
 };
 
 // One consistent logo renderer across the watchlist, markets and stock pages.

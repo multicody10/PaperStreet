@@ -153,7 +153,8 @@ export async function quoteFor(
   try { return await promise; } finally { inflight.delete(symbol); }
 }
 
-export async function allQuotes(env: MarketEnv, now = Math.floor(Date.now() / 1000)): Promise<Quote[]> {
+export async function allQuotes(env: MarketEnv, now = Math.floor(Date.now() / 1000), selected?: ReadonlySet<SymbolCode>): Promise<Quote[]> {
+  if (selected?.size === 0) return [];
   if (!env.FINNHUB_API_KEY) throw new Error('Real market data is not configured');
   // One indexed D1 query instead of a dozen separate reads per screen refresh.
   const rows = await memoized<StoredRow[]>('market:rows', 12000, async () => {
@@ -166,8 +167,9 @@ export async function allQuotes(env: MarketEnv, now = Math.floor(Date.now() / 10
   // Five concurrent provider calls, with one D1 batch for leases and one for
   // persisted quotes, history and lease release. This avoids exhausting Free
   // subrequests as the supported universe grows.
-  for (let i = 0; i < STOCKS.length; i += 5) {
-    const group = STOCKS.slice(i, i + 5).map(({symbol}) => {
+  const catalog = selected ? STOCKS.filter(stock => selected.has(stock.symbol)) : STOCKS;
+  for (let i = 0; i < catalog.length; i += 5) {
+    const group = catalog.slice(i, i + 5).map(({symbol}) => {
       const row = cache.get(symbol);
       const previous = fromStored(symbol, row ?? null, now);
       return {symbol, previous, fresh: !!previous && now - row!.fetched_at < (previous.marketOpen ? MARKET_CACHE_SECONDS : CLOSED_CACHE_SECONDS)};

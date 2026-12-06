@@ -20,6 +20,22 @@ export const STOCKS = [
   { symbol: 'KEY', name: 'KeyCorp' },
   { symbol: 'F', name: 'Ford' },
   { symbol: 'AAL', name: 'American Airlines' },
+  { symbol: 'PLTR', name: 'Palantir' },
+  { symbol: 'AI', name: 'C3 AI' },
+  { symbol: 'SOUN', name: 'SoundHound AI' },
+  { symbol: 'BBAI', name: 'BigBear.ai' },
+  { symbol: 'AVGO', name: 'Broadcom' },
+  { symbol: 'ARM', name: 'Arm Holdings' },
+  { symbol: 'TSM', name: 'TSMC' },
+  { symbol: 'MU', name: 'Micron' },
+  { symbol: 'SMCI', name: 'Super Micro Computer' },
+  { symbol: 'ORCL', name: 'Oracle' },
+  { symbol: 'DELL', name: 'Dell Technologies' },
+  { symbol: 'VRT', name: 'Vertiv' },
+  { symbol: 'CEG', name: 'Constellation Energy' },
+  { symbol: 'JPM', name: 'JPMorgan Chase' },
+  { symbol: 'WMT', name: 'Walmart' },
+  { symbol: 'LLY', name: 'Eli Lilly' },
 ] as const;
 
 export const HISTORY_RANGES = ['1D', '1W', '1M', '3M', '1Y', 'ALL'] as const;
