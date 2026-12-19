@@ -10,7 +10,9 @@ const oldViewport=read('src/viewport-fit.css');
 const stock=read('src/StockTerminal.tsx');
 
 test('the signed-in dashboard renders the reference-inspired trading overview by default',()=>{
-  assert.match(main,/const overview = !account && \(tab === 'dashboard' \|\| tab === 'trade'\)/);
+  assert.match(main,/if \(!account\) \{\s*return \(/);
+  assert.match(main,/className="auth-loading-screen"/);
+  assert.match(main,/const overview = tab === 'dashboard' \|\| tab === 'trade'/);
   assert.match(main,/tab === 'dashboard' \? <TradingDashboard/);
   assert.match(main,/import '\.\/viewport-fit\.css';\s*import '\.\/dashboard-reference\.css';/);
   assert.match(dashboard,/className="terminal-dashboard reference-dashboard"/);

@@ -70,7 +70,7 @@ test('portfolio command and HTTP API can use the same accurate D1 valuation', as
   assert.equal(result.portfolio.positions[0].shares, 2);
   const embed = portfolioEmbed(result.portfolio, result.avatarUrl);
   assert.match(embed.description!, /\$10,040\.00/);
-  assert.match(embed.description!, /\+\$40\.00 \(\+4\.00%\)/);
+  assert.match(embed.description!, /\+\$40\.00 \(\+0\.40%\)/);
   assert.equal(embed.fields?.[0].value, '$9,800.00');
   assert.equal(embed.fields?.[1].value, '$240.00');
   assert.match(embed.fields![3].value, /AAPL/);

@@ -16,7 +16,7 @@ test('stock symbols are strictly allowlisted', () => {
   assert.equal(new Set(STOCKS.map(stock => stock.symbol)).size, STOCKS.length);
   for (const symbol of ['RELY', 'GRAB', 'SOFI', 'NU', 'ET', 'KEY', 'F', 'AAL', 'PLTR', 'AI', 'SOUN', 'BBAI', 'AVGO', 'ARM', 'TSM', 'MU', 'SMCI', 'ORCL', 'DELL', 'VRT', 'CEG', 'JPM', 'WMT', 'LLY', 'QCOM', 'HPQ', 'HPE', 'CAT', 'ASML', 'TXN', 'COST', 'KO', 'MNST', 'TM', 'MA', 'V', 'LIN']) assert.equal(isSymbol(symbol), true);
 });
-test('new accounts start with virtual $1,000', () => assert.equal(STARTING_CASH_CENTS, 100_000));
+test('new accounts start with virtual $10,000', () => assert.equal(STARTING_CASH_CENTS, 1_000_000));
 test('exchange session respects NY time, DST and major holidays', () => {
   assert.equal(isUsMarketOpen(et('2026-11-20T15:00:00Z')), true); // Fri 10 AM EST
   assert.equal(isUsMarketOpen(et('2026-11-20T21:00:00Z')), false); // Fri 4 PM EST
