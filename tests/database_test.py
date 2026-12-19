@@ -5,6 +5,7 @@ import unittest
 
 SQL = (pathlib.Path(__file__).resolve().parents[1] / 'migrations/0001_init.sql').read_text()
 STARTING_CASH_MIGRATION = (pathlib.Path(__file__).resolve().parents[1] / 'migrations/0003_starting_cash.sql').read_text()
+CASH_GRANT_MIGRATION = (pathlib.Path(__file__).resolve().parents[1] / 'migrations/0017_raise_starting_cash.sql').read_text()
 AVATAR_MIGRATION = (pathlib.Path(__file__).resolve().parents[1] / 'migrations/0004_player_avatars.sql').read_text()
 MARKET_MIGRATION = (pathlib.Path(__file__).resolve().parents[1] / 'migrations/0002_real_market.sql').read_text()
 COMMAND_MIGRATION = (pathlib.Path(__file__).resolve().parents[1] / 'migrations/0008_portfolio_slash_command.sql').read_text()
@@ -55,6 +56,40 @@ class TradeLedgerTest(unittest.TestCase):
         self.assertEqual(self.db.execute('SELECT cash_cents, starting_cash_cents FROM players WHERE user_id=?', (new_user,)).fetchone(), (100000, 100000))
         self.db.execute('INSERT INTO players(user_id,display_name,cash_cents,starting_cash_cents) VALUES (?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET display_name=excluded.display_name', (new_user, 'Updated Player', 100000, 100000))
         self.assertEqual(self.db.execute('SELECT cash_cents, starting_cash_cents FROM players WHERE user_id=?', (new_user,)).fetchone(), (100000, 100000))
+
+    def test_cash_grant_migration_credits_all_existing_members_without_changing_returns(self):
+        self.db.executescript(STARTING_CASH_MIGRATION)
+        self.order('before-grant', 'BUY', 2)
+        new_member = '987654321098765432'
+        self.db.execute(
+            'INSERT INTO players(user_id,display_name,cash_cents,starting_cash_cents) VALUES (?,?,?,?)',
+            (new_member, 'Previous New Member', 80_000, 100_000),
+        )
+
+        self.db.executescript(CASH_GRANT_MIGRATION)
+
+        legacy_cash, legacy_baseline = self.db.execute(
+            'SELECT cash_cents,starting_cash_cents FROM players WHERE user_id=?', (UID,)
+        ).fetchone()
+        self.assertEqual((legacy_cash, legacy_baseline), (1_880_000, 1_900_000))
+        self.assertEqual(self.holding(), (2, 20_000))
+        self.assertEqual(legacy_cash + 20_000 - legacy_baseline, 0)
+
+        member_cash, member_baseline = self.db.execute(
+            'SELECT cash_cents,starting_cash_cents FROM players WHERE user_id=?', (new_member,)
+        ).fetchone()
+        self.assertEqual((member_cash, member_baseline), (980_000, 1_000_000))
+        self.assertEqual(member_cash - member_baseline, -20_000)
+
+        created_after_migration = '111111111111111111'
+        self.db.execute(
+            'INSERT INTO players(user_id,display_name,cash_cents,starting_cash_cents) VALUES (?,?,?,?)',
+            (created_after_migration, 'New Account', 1_000_000, 1_000_000),
+        )
+        self.assertEqual(self.db.execute(
+            'SELECT cash_cents,starting_cash_cents FROM players WHERE user_id=?',
+            (created_after_migration,),
+        ).fetchone(), (1_000_000, 1_000_000))
 
     def test_avatar_metadata_sync_preserves_existing_balance_and_positions(self):
         self.order('before-avatar', 'BUY', 2)

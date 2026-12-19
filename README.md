@@ -1,6 +1,6 @@
 # PaperStreet
 
-**PaperStreet is a Discord Activity for stock paper trading.** Each new player starts with **$1,000 in virtual cash**, builds a portfolio, and competes on a global equity leaderboard. It runs as an embedded Discord Activity with a dedicated `/portfolio` Discord slash command, all on Cloudflare Workers Free without a Gateway process.
+**PaperStreet is a Discord Activity for stock paper trading.** Each new player starts with **$10,000 in virtual cash**, builds a portfolio, and competes on a global equity leaderboard. It runs as an embedded Discord Activity with a dedicated `/portfolio` Discord slash command, all on Cloudflare Workers Free without a Gateway process.
 
 The entire stack runs on **Cloudflare Workers Free**: a single Worker for the API, Worker Static Assets for the React interface, and a D1 SQLite database. No always-on servers or paid Workers features are required. A five-minute weekday UTC market-window Cron collects prices, processes queued orders and settles prior-session predictions. A second cron one minute later drains queued Discord announcements. Neither runs overnight or on weekends.
 
@@ -148,9 +148,9 @@ On the first chart visit for each ticker, the Worker fetches genuine Alpaca stoc
 
 ## Starting cash and existing accounts
 
-New Discord-authenticated accounts start with **$1,000** in virtual cash; this value is inserted by the Worker explicitly. Existing accounts retain their original cash and holdings. Migration `0003_starting_cash.sql` preserves the original $10,000 performance baseline for old accounts and records a $1,000 baseline for new ones, so leaderboard and return percentages remain comparable.
+New Discord-authenticated accounts start with **$10,000** in virtual cash. Migration `0017_raise_starting_cash.sql` grants every account already registered at migration time an additional **$9,000**. It increases each existing account's `starting_cash_cents` by the same amount, preserving every member's profit/loss and leaderboard return percentage. Existing holdings, trades and positions are untouched. If a member has margin debt, the existing ledger trigger uses the grant to repay that debt before making the remaining amount available as cash; the member still receives the full $9,000 increase in account equity.
 
-To change **one existing player's cash** to $1,000, first verify their exact Discord user ID in the Discord client's Developer Mode. In Cloudflare D1's console run `SELECT user_id,display_name,cash_cents,starting_cash_cents FROM players WHERE user_id='DISCORD_USER_ID';` and confirm the returned account is correct. Then run `UPDATE players SET cash_cents=100000, starting_cash_cents=100000 WHERE user_id='DISCORD_USER_ID';`. Do not commit real user IDs to GitHub. This changes virtual cash and its return baseline only; it does not delete holdings, trading history, or affect anyone else. Existing investments remain in the account's equity.
+Cloudflare D1 records applied migrations, so the existing-member grant runs only once. Accounts created after the migration receive the new $10,000 starting balance directly from the Worker.
 
 Discord avatars are displayed in the account header, compact leaderboard, and full leaderboard. On each verified Discord OAuth login, the Worker saves the player's validated avatar hash and legacy discriminator in D1; every leaderboard response builds a Discord CDN URL from this server-controlled metadata. Default Discord avatars are shown for accounts without custom pictures. Existing players' custom pictures will appear after they next sign in; until then, a default Discord avatar is displayed. Avatar updates never change balances, holdings, or trades.
 

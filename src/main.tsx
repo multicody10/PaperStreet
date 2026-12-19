@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DiscordSDK } from '@discord/embedded-app-sdk';
 import {
-  ArrowLeftRight, ArrowUpRight, BarChart3, CheckCircle2,
+  ArrowLeftRight, ArrowUpRight, CheckCircle2,
   LayoutDashboard, RefreshCw, Search, TrendingDown,
   TrendingUp, Trophy, Wallet, Award, X,
 } from 'lucide-react';
@@ -172,7 +172,7 @@ function App() {
         const settings = await request<Config>('/api/config');
         if (!active) return;
         setConfig(settings);
-        if (window.self === window.top) { setAuthStatus('Guest session'); return; }
+        if (window.self === window.top) throw new Error('Open PaperStreet from its Discord Activity to sign in.');
         if (!settings.clientId || !/^\d{15,22}$/.test(settings.clientId)) throw new Error('Set DISCORD_CLIENT_ID in your Cloudflare Worker secrets.');
         const sdk = new DiscordSDK(settings.clientId);
         await sdk.ready();
@@ -301,7 +301,24 @@ function App() {
     finally { setCancelingOrder(null); }
   }
 
-  const overview = !account && (tab === 'dashboard' || tab === 'trade');
+  if (!account) {
+    return (
+      <main className="auth-loading-screen" aria-label="PaperStreet authentication">
+        <div className="auth-loading-content">
+          <div className="auth-loading-brand" aria-label="PaperStreet">Paper<span>Street</span></div>
+          {authError
+            ? <p className="auth-loading-error" role="alert">{authError}</p>
+            : <>
+                <span className="auth-loading-spinner" aria-hidden="true"/>
+                <p className="auth-loading-status" role="status" aria-live="polite">{authStatus}</p>
+              </>
+          }
+        </div>
+      </main>
+    );
+  }
+
+  const overview = tab === 'dashboard' || tab === 'trade';
   const title = tab === 'dashboard' ? 'Dashboard' :
     tab === 'trade' ? 'Trade' :
     tab === 'portfolio' ? 'Portfolio' :
@@ -366,7 +383,6 @@ function App() {
           <div className="content-wrap">
             {tab !== 'stock' && tab !== 'dashboard' && tab !== 'trade' && tab !== 'challenges' && <div className="headline"><h1>{title}</h1></div>}
             {overview ? <>
-              {authError && <p className="feedback error" role="alert">{authError}</p>}
               {account && !config?.dataConfigured && <div className="feedback error" role="alert"><span><X size={17}/> Market data is not configured. Set FINNHUB_API_KEY in the Worker.</span></div>}
               {feedback && <div className={`feedback ${feedback.kind}`} role="status"><span>{feedback.kind === 'ok' ? <CheckCircle2 size={17}/> : <X size={17}/>} {feedback.message}</span><button type="button" aria-label="Dismiss notice" onClick={() => setFeedback(null)}><X size={16}/></button></div>}
               <Overview key={tab} markets={tab === 'trade'} portfolio={portfolio} quotes={quotes} trades={trades} leaders={leaders}
@@ -374,7 +390,7 @@ function App() {
                 onStock={openStock} onMarkets={()=>goToPage('trade')} onAnalytics={()=>goToPage('dashboard')}
                 onPortfolio={()=>goToPage('portfolio')} onRankings={()=>goToPage('leaderboard')}
                 onHistory={()=>{setPortfolioPane('history');goToPage('portfolio')}}/>
-            </> : !account ? <section className="welcome-panel"><div className="welcome-icon"><BarChart3 size={30}/></div><h2>{tab === 'stock' ? selectedSymbol + ' · ' + STOCKS.find(s=>s.symbol===selectedSymbol)?.name : 'Your trading account'}</h2><p>Connect through the Discord App Launcher to start trading stocks using virtual cash.</p><div className="auth-status" role="status">{authError || authStatus}</div><button className="small-action" type="button" onClick={()=>goToPage('trade')}>Browse markets</button><small>PaperStreet is a game. No real money is exchanged.</small></section> : <>
+            </> : <>
               {!config?.dataConfigured && <div className="feedback error" role="alert"><span><X size={17}/> Market data is not configured. The operator must add FINNHUB_API_KEY as a Cloudflare Worker secret.</span></div>}
               {feedback && <div className={`feedback ${feedback.kind}`} role="status"><span>{feedback.kind === 'ok' ? <CheckCircle2 size={17}/> : <X size={17}/>} {feedback.message}</span><button type="button" aria-label="Dismiss notice" onClick={() => setFeedback(null)}><X size={16}/></button></div>}
 
