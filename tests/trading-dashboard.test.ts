@@ -4,6 +4,7 @@ import { test } from 'node:test';
 
 const read=(path:string)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const app=read('src/main.tsx');
+const index=read('index.html');
 const calendar=read('src/MarketSchedule.tsx');
 const dashboard=read('src/TradingDashboard.tsx');
 const terminal=read('src/terminal.css');
@@ -13,6 +14,17 @@ const trade=read('src/TradeTerminal.tsx');
 const tradeCss=read('src/trade-terminal.css');
 const stock=read('src/StockTerminal.tsx');
 const dark=read('src/goals-portfolio.css');
+
+test('unauthenticated startup shows only a full-screen Discord loading view',()=>{
+  assert.match(app,/if \(!account\) \{\s*return \(/);
+  assert.match(app,/className="auth-loading-screen"/);
+  assert.match(app,/authError\s*\?/);
+  assert.match(app,/const overview: boolean = tab === 'dashboard' \|\| tab === 'trade'/);
+  assert.doesNotMatch(app,/welcome-panel|Browse markets/);
+  assert.match(index,/<div id="root"><main class="auth-loading-screen"/);
+  assert.match(index,/Connecting to Discord…/);
+  assert.match(index,/auth-loading-spinner/);
+});
 
 test('existing terminal structure remains valid under the new black theme',()=>{
   assert.match(app,/import '\.\/terminal\.css';/);

@@ -31,7 +31,7 @@ function dbWithPortfolio(userId = id, hasPlayer = true) {
         async first() {
           seen.push({ sql, args: query.args });
           if (sql.includes('FROM players')) return hasPlayer ? {
-            display_name: 'Test Trader', cash_cents: 80_000, starting_cash_cents: STARTING_CASH_CENTS,
+            display_name: 'Test Trader', cash_cents: 980_000, starting_cash_cents: STARTING_CASH_CENTS,
             avatar_hash: null, avatar_discriminator: null,
           } : null;
           if (sql.includes('FROM quote_cache')) return {
@@ -62,16 +62,16 @@ test('portfolio command and HTTP API can use the same accurate D1 valuation', as
   const { db } = dbWithPortfolio();
   const result = await loadPortfolio(id, { DB: db, FINNHUB_API_KEY: 'test-only' });
   assert.ok(result);
-  assert.equal(result.portfolio.cashCents, 80_000);
+  assert.equal(result.portfolio.cashCents, 980_000);
   assert.equal(result.portfolio.investedCents, 24_000);
-  assert.equal(result.portfolio.equityCents, 104_000);
+  assert.equal(result.portfolio.equityCents, 1_004_000);
   assert.equal(result.portfolio.profitCents, 4_000);
   assert.equal(result.portfolio.positions[0].profitCents, 4_000);
   assert.equal(result.portfolio.positions[0].shares, 2);
   const embed = portfolioEmbed(result.portfolio, result.avatarUrl);
-  assert.match(embed.description!, /\$1,040\.00/);
-  assert.match(embed.description!, /\+\$40\.00 \(\+4\.00%\)/);
-  assert.equal(embed.fields?.[0].value, '$800.00');
+  assert.match(embed.description!, /\$10,040\.00/);
+  assert.match(embed.description!, /\+\$40\.00 \(\+0\.40%\)/);
+  assert.equal(embed.fields?.[0].value, '$9,800.00');
   assert.equal(embed.fields?.[1].value, '$240.00');
   assert.match(embed.fields![3].value, /AAPL/);
 });

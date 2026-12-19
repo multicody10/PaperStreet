@@ -1,4 +1,4 @@
-export const STARTING_CASH_CENTS = 100_000;
+export const STARTING_CASH_CENTS = 1_000_000;
 export const STOCKS = [
   { symbol: 'AAPL', name: 'Apple' },
   { symbol: 'MSFT', name: 'Microsoft' },
