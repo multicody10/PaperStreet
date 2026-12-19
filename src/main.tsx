@@ -318,7 +318,7 @@ function App() {
     );
   }
 
-  const overview = tab === 'dashboard' || tab === 'trade';
+  const overview: boolean = tab === 'dashboard' || tab === 'trade';
   const title = tab === 'dashboard' ? 'Dashboard' :
     tab === 'trade' ? 'Trade' :
     tab === 'portfolio' ? 'Portfolio' :

@@ -19,7 +19,7 @@ test('unauthenticated startup shows only a full-screen Discord loading view',()=
   assert.match(app,/if \(!account\) \{\s*return \(/);
   assert.match(app,/className="auth-loading-screen"/);
   assert.match(app,/authError\s*\?/);
-  assert.match(app,/const overview = tab === 'dashboard' \|\| tab === 'trade'/);
+  assert.match(app,/const overview: boolean = tab === 'dashboard' \|\| tab === 'trade'/);
   assert.doesNotMatch(app,/welcome-panel|Browse markets/);
   assert.match(index,/<div id="root"><main class="auth-loading-screen"/);
   assert.match(index,/Connecting to Discord…/);

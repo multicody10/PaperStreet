@@ -17,7 +17,7 @@ test('the Overview is shown after Discord auth while unauthenticated startup sta
   assert.match(main,/brandMark/);
   assert.match(main,/if \(!account\) \{\s*return \(/);
   assert.match(main,/className="auth-loading-screen"/);
-  assert.match(main,/const overview = tab === 'dashboard' \|\| tab === 'trade'/);
+  assert.match(main,/const overview: boolean = tab === 'dashboard' \|\| tab === 'trade'/);
   assert.match(main,/onAnalytics=\{\(\)=>goToPage\('dashboard'\)\}/);
   assert.doesNotMatch(main,/setAnalytics|className="analytics-return"/);
   assert.match(main,/tab === 'dashboard' \? <TradingDashboard/);
