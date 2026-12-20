@@ -9,10 +9,10 @@ const css=read('src/dashboard-reference.css');
 const oldViewport=read('src/viewport-fit.css');
 const stock=read('src/StockTerminal.tsx');
 
-test('the signed-in dashboard renders the reference-inspired trading overview by default',()=>{
+test('the signed-in dashboard renders the trading workspace by default',()=>{
   assert.match(main,/if \(!account\) \{\s*return \(/);
   assert.match(main,/className="auth-loading-screen"/);
-  assert.match(main,/const overview: boolean = tab === 'dashboard' \|\| tab === 'trade'/);
+  assert.match(main,/const overview = \(tab === 'dashboard' \|\| tab === 'trade'\) && summaryPage === tab/);
   assert.match(main,/tab === 'dashboard' \? <TradingDashboard/);
   assert.match(main,/import '\.\/viewport-fit\.css';\s*import '\.\/dashboard-reference\.css';/);
   assert.match(dashboard,/className="terminal-dashboard reference-dashboard"/);
@@ -27,7 +27,7 @@ test('portfolio, goal and activity use actual data without inventing streaks or 
   assert.match(dashboard,/p\.trades\.length/);
   assert.match(dashboard,/openPositions\.length/);
   assert.match(dashboard,/p\.history\?\.candles/);
-  assert.match(dashboard,/not portfolio performance/);
+  assert.match(dashboard,/aria-label=\{p\.selectedSymbol\+' price trend'\}/);
   assert.doesNotMatch(dashboard,/Trading Streak|Math\.random|fake|simulated/i);
 });
 

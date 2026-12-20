@@ -7,7 +7,7 @@ import { BalanceCard, Holdings, MarketList, MarketMix, MarketPulse, OrderList, R
 type Props = {
   markets: boolean; userId?: string; startingCash: number; portfolio: Portfolio | null;
   quotes: Quote[]; trades: Trade[]; leaders: Leader[];
-  onMarkets: () => void; onStock: (symbol: SymbolCode) => void; onAnalytics: () => void;
+  onMarkets: () => void; onStock: (symbol: SymbolCode) => void; onReturn: () => void;
   onPortfolio: () => void; onHistory: () => void; onRankings: () => void;
 };
 type OverviewSection = 'summary' | 'markets' | 'account' | 'activity';
@@ -32,9 +32,9 @@ export function Overview(p: Props) {
         <h1>{section === 'summary' ? 'Trading overview' : section === 'markets' ? 'Markets' :
           section === 'account' ? 'Your account' : 'Trading activity'}</h1>
         <div className="overview-page-tools">
-          {connected && !p.markets && <button type="button" className="analytics-link" onClick={p.onAnalytics}>
-            <ChartCandlestick size={16}/> Dashboard analytics
-          </button>}
+          <button type="button" className="workspace-action" onClick={p.onReturn}>
+            <ChartCandlestick size={16}/> {p.markets ? 'Markets workspace' : 'Trading dashboard'}
+          </button>
           <span className="date"><CalendarDays size={15}/>{date}</span>
         </div>
       </div>

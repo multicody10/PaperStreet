@@ -32,7 +32,7 @@ test('market-wide Trade is discovery only and opens the stock route',()=>{
   assert.match(main,/tab === 'stock' \? <StockTerminal/);
   assert.match(trade,/const choose=\(symbol:SymbolCode\)=>p\.openStock\(symbol\)/);
   assert.match(trade,/onClick=\{\(\)=>choose\(q\.symbol\)\}/);
-  assert.match(trade,/onClick=\{\(\)=>choose\(symbol\)\}/);
+  assert.match(trade,/onClick=\{\(\)=>\{p\.setSelectedSymbol\(symbol\);setSection\('overview'\)\}\}/);
   assert.doesNotMatch(trade,/Market movers|Market breadth|Place paper order|TradeOrderTicket|TradeOrder/);
   assert.doesNotMatch(trade,/market-movers|market-breadth|trade-terminal-ticket|execute=|canSubmit=/);
   assert.match(styles,/\.trade-terminal\{display:flex!important/);

@@ -30,7 +30,7 @@ test('all market rows navigate into their own ticker trading pages',()=>{
   const app=read('src/main.tsx');
   assert.match(trade,/const choose=\(symbol:SymbolCode\)=>p\.openStock\(symbol\)/);
   assert.match(trade,/onClick=\{\(\)=>choose\(q\.symbol\)\}/);
-  assert.match(trade,/onClick=\{\(\)=>choose\(symbol\)\}/);
+  assert.match(trade,/onClick=\{\(\)=>\{p\.setSelectedSymbol\(symbol\);setSection\('overview'\)\}\}/);
   assert.match(app,/tab === 'stock' \? <StockTerminal/);
 });
 test('market overview is discovery only with verified quote fields',()=>{

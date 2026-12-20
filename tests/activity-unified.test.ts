@@ -10,15 +10,15 @@ const panels=read('src/OverviewPanels.tsx');
 const trade=read('src/TradeTerminal.tsx');
 const stock=read('src/StockTerminal.tsx');
 
-test('the Overview is shown after Discord auth while unauthenticated startup stays on the loader',()=>{
+test('the optional Overview remains available after Discord auth',()=>{
   assert.match(main,/import '\.\/overview\.css';\s*import '\.\/activity-shell\.css';\s*import '\.\/activity-unified\.css';/);
   assert.match(main,/className="app-shell activity-theme"/);
   assert.match(main,/<Overview key=\{tab\}/);
   assert.match(main,/brandMark/);
   assert.match(main,/if \(!account\) \{\s*return \(/);
   assert.match(main,/className="auth-loading-screen"/);
-  assert.match(main,/const overview: boolean = tab === 'dashboard' \|\| tab === 'trade'/);
-  assert.match(main,/onAnalytics=\{\(\)=>goToPage\('dashboard'\)\}/);
+  assert.match(main,/const overview = \(tab === 'dashboard' \|\| tab === 'trade'\) && summaryPage === tab/);
+  assert.match(main,/onReturn=\{\(\)=>setSummaryPage\(null\)\}/);
   assert.doesNotMatch(main,/setAnalytics|className="analytics-return"/);
   assert.match(main,/tab === 'dashboard' \? <TradingDashboard/);
   assert.match(overview,/MarketList/);
