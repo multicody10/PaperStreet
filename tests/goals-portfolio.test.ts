@@ -74,6 +74,7 @@ test('Goals mirrors the reference without fabricated XP, streak, or prediction e
     assert.ok(sourceCode.includes(component),component);
   assert.doesNotMatch(sourceCode,/XP\/Level|Current Streak|Trading Streak|Lock prediction|submitForecast/);
   assert.match(sourceCode,/goalPercent/);
-  assert.match(sourceCode,/<FitPager key=\{category\+':'\+sort\}/);
+  assert.match(sourceCode,/aria-label="Achievement status"/);
+  assert.match(sourceCode,/<progress max=\{100\} value=\{goalProgress\(goal\)\}/);
   assert.match(sourceCode,/label="Goals panels"/);
 });

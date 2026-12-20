@@ -3,6 +3,7 @@ import { ArrowUpRight, Search, SlidersHorizontal } from 'lucide-react';
 import { HISTORY_RANGES, type ChartHistory, type HistoryRange, type Quote, type SymbolCode } from '../shared/stocks';
 import { StockMark } from './StockMark';
 import { DayRange, money, PriceChart } from './PriceChart';
+import { MarketPulse } from './OverviewPanels';
 import { FitPager, SectionTabs } from './FitPager';
 
 export type AssetFilter = 'all'|'stocks'|'etf';
@@ -10,6 +11,7 @@ export type SortMode = 'symbol'|'change'|'price';
 
 export type TradeTerminalProps = {
   quotes:Quote[];selectedSymbol:SymbolCode;openStock:(symbol:SymbolCode)=>void;
+  setSelectedSymbol:(symbol:SymbolCode)=>void;onSummary:()=>void;
   history?:ChartHistory;historyError?:string;range:HistoryRange;setRange:(range:HistoryRange)=>void;
 };
 const snapshotSymbols:SymbolCode[]=['SPY','AAPL','MSFT','NVDA','TSLA'];
@@ -36,14 +38,16 @@ export function TradeTerminal(p:TradeTerminalProps) {
   return <div className="trade-terminal" data-section={section} aria-label="Stock discovery and market overview">
     <div className="trade-terminal-main">
       <div className="trade-terminal-title">
-        <h1>Markets</h1><p>Browse verified market quotes. Select any stock to open its trading page.</p>
+        <h1>Markets</h1><p>Tracked assets and daily price moves</p>
+        <button type="button" className="workspace-action" onClick={p.onSummary}>Market summary <ArrowUpRight size={14}/></button>
       </div>
       <div className="trade-terminal-strip" aria-label="Tracked market prices">
         {snapshotSymbols.map(symbol=>{
           const q=p.quotes.find(quote=>quote.symbol===symbol);
           return <button key={symbol} type="button" className={'trade-terminal-snapshot '+(p.selectedSymbol===symbol?'selected':'')}
-            onClick={()=>choose(symbol)} disabled={!q} title={'Open '+symbol+' trading page'}>
-            <span>{symbol==='SPY'?'S&P 500 ETF':symbol}</span>
+            onClick={()=>{p.setSelectedSymbol(symbol);setSection('overview')}} disabled={!q}
+            aria-pressed={p.selectedSymbol===symbol} title={'Chart '+symbol}>
+            <span><StockMark symbol={symbol}/>{symbol==='SPY'?'S&P 500 ETF':symbol}</span>
             <strong>{q?money(q.priceCents):'—'}</strong>
             <b className={q&&q.changePct<0?'negative':'positive'}>{q?signedPercent(q.changePct):'—'}</b>
           </button>;
@@ -78,6 +82,7 @@ export function TradeTerminal(p:TradeTerminalProps) {
           <PriceChart key={p.selectedSymbol+':'+p.range} history={p.history} quote={selected} range={p.range} error={p.historyError}/>
         </div>
       </section>
+      <MarketPulse quotes={p.quotes} onStock={choose} compact/>
       <section className="panel trade-market-list">
         <div className="trade-market-list-bar">
           <div className="trade-market-asset-tabs" role="group" aria-label="Asset type">

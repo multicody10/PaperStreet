@@ -77,7 +77,7 @@ test('Goals follows the reference with live cards and history is below orders',(
   assert.match(theme,/\.details-stack\.portfolio-stack > \.portfolio-history-panel\{/);
   assert.match(theme,/grid-area:2\/2/);
   for(const item of ['goals-stats','goals-primary','goals-featured','goals-completion',
-    'goals-all','goals-unlocks','goals-featured-grid','goals-table-body'])
+    'goals-all','goals-unlocks','goals-featured-grid','achievement-catalog'])
     assert.ok(goals.includes(item),item);
   assert.doesNotMatch(goals,/prediction-panel|prediction-history|submitForecast/);
   assert.match(goals,/label="Goals panels"/);

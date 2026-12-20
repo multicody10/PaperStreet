@@ -36,10 +36,11 @@ function GoalIcon({code,size=20}:{code:AchievementCode;size?:number}){
 }
 export function Challenges({achievements,portfolio}:{achievements:Achievement[];portfolio:Portfolio|null}){
   const [category,setCategory]=useState<GoalCategory>('all');
+  const [status,setStatus]=useState<'all'|'completed'|'open'>('all');
   const [sort,setSort]=useState<GoalSort>('progress');
   const [mobilePane,setMobilePane]=useState<'featured'|'all'|'insights'>('featured');
   const counts=achievementCounts(achievements);
-  const all=useMemo(()=>sortGoals(achievements,category,sort),[achievements,category,sort]);
+  const all=useMemo(()=>sortGoals(achievements,category,sort).filter(goal=>status==='all'||(goal.unlockedAt!==null)===(status==='completed')),[achievements,category,sort,status]);
   const featured=useMemo(()=>sortGoals(achievements,'all','progress').slice(0,4),[achievements]);
   const recent=useMemo(()=>achievements.filter(a=>a.unlockedAt!==null)
     .sort((a,b)=>(b.unlockedAt??0)-(a.unlockedAt??0)).slice(0,3),[achievements]);
@@ -55,7 +56,7 @@ export function Challenges({achievements,portfolio}:{achievements:Achievement[];
   };
   return <div className="goals-terminal" data-mobile-pane={mobilePane} aria-label="Goals and achievements">
     <div className="goals-title"><div className="goals-title-icon"><Target size={25}/></div>
-      <div><h1>Goals</h1><p>Track achievements, milestones, and trading progress.</p></div></div>
+      <div><h1>Achievements</h1><p>Trading milestones and portfolio goals</p></div></div>
     <div className="goals-stats">
       <div className="panel goals-stat"><Award className="goals-stat-icon" size={24}/>
         <span>Total achievements</span><strong>{counts.total}</strong><small>Available objectives</small></div>
@@ -89,6 +90,11 @@ export function Challenges({achievements,portfolio}:{achievements:Achievement[];
           <button type="button" key={item.id} className={category===item.id?'active':''}
             aria-pressed={category===item.id} onClick={()=>switchCategory(item.id)}>{item.icon}{item.title}</button>)}
       </div>
+      <label className="goals-sort-label">
+        <select aria-label="Achievement status" value={status} onChange={event=>{setStatus(event.target.value as typeof status);setMobilePane('all')}}>
+          <option value="all">All statuses</option><option value="completed">Unlocked</option><option value="open">Locked</option>
+        </select>
+      </label>
       <label className="goals-sort-label">Sort
         <select aria-label="Sort achievements" value={sort} onChange={event=>setSort(event.target.value as GoalSort)}>
           <option value="progress">Progress</option><option value="recent">Recent unlocks</option><option value="name">Name</option>
@@ -128,17 +134,19 @@ export function Challenges({achievements,portfolio}:{achievements:Achievement[];
       </section>
       <section className="panel goals-all">
         <div className="goals-panel-heading"><h2><Trophy size={19}/> All achievements</h2><span>{all.length} shown</span></div>
-        <div className="goals-table-head"><span>Achievement</span><span>Status</span><span>Category</span><span>Progress</span></div>
-        <FitPager key={category+':'+sort} items={all} rowHeight={41} compactRowHeight={44} empty="No achievements in this category."
-          render={items=><div className="goals-table-body">{items.map(a=><div key={a.code} className="goals-table-row">
-            <span className="goals-table-name"><i><GoalIcon code={a.code} size={16}/></i><strong>{a.title}</strong></span>
-            <span className={'goals-status '+(a.unlockedAt?'completed':a.progress?'progress':'not-started')}>
-              {a.unlockedAt?<Check size={13}/>:a.progress?<CircleDot size={13}/>:<Clock3 size={13}/>}
-              {a.unlockedAt?'Completed':a.progress?'In progress':'Not started'}
-            </span>
-            <span className="goals-category-tag">{categoryName(achievementCategory(a.code))}</span>
-            <span className="goals-table-progress"><b>{goalProgress(a)}%</b><i><em style={{width:goalProgress(a)+'%'}}/></i></span>
-          </div>)}</div>}/>
+        <div className="achievement-catalog">
+          {all.map(goal=><article className={'achievement-tile '+(goal.unlockedAt!==null?'unlocked':'')} key={goal.code}>
+            <span className="achievement-emblem"><GoalIcon code={goal.code} size={25}/></span>
+            <div><h3>{goal.title}</h3><p>{goal.description}</p></div>
+            {goal.unlockedAt!==null ? <span className="achievement-tile-status positive"><Check size={15}/> Unlocked</span> :
+              <div className="achievement-tile-status">
+                <progress max={100} value={goalProgress(goal)} aria-label={goal.title+' progress'}/>
+                <span>{goal.progress} / {goal.target}</span>
+              </div>}
+          </article>)}
+          {!all.length && <p className="rail-empty">No achievements match these filters.</p>}
+        </div>
+
       </section>
       <section className="panel goals-unlocks">
         <div className="goals-panel-heading"><h2><Trophy size={19}/> Recent unlocks</h2></div>
@@ -148,7 +156,7 @@ export function Challenges({achievements,portfolio}:{achievements:Achievement[];
             <strong>{a.title}</strong><span>{a.unlockedAt?formatDay(a.unlockedAt):''}</span>
           </div>):<div className="rail-empty">Complete goals to earn badges.</div>}
         </div>
-        <button className="goals-unlocks-view" type="button" onClick={()=>{setCategory('all');setSort('recent');setMobilePane('all')}}>
+        <button className="goals-unlocks-view" type="button" onClick={()=>{setCategory('all');setStatus('completed');setSort('recent');setMobilePane('all')}}>
           View achievement history <ChevronRight size={14}/>
         </button>
       </section>

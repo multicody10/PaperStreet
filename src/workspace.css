@@ -1,0 +1,373 @@
+/* Trading workspace styles. The global header keeps its existing rules. */
+.shell-body {
+  --workspace-bg: #090d11;
+  --workspace-card: #10161c;
+  --workspace-raised: #141c23;
+  --workspace-border: #253039;
+  --workspace-accent: #2be881;
+  --workspace-active: #102e22;
+  --workspace-muted: #a5b3c2;
+  --workspace-negative: #ff6576;
+}
+
+.app-shell.activity-theme .shell-body .main-content,
+.app-shell.activity-theme .shell-body .content-wrap,
+.app-shell.activity-theme .shell-body :is(.reference-dashboard,.trade-terminal,.stock-terminal,.goals-terminal,.details-stack,.overview-screen) {
+  background: var(--workspace-bg) !important;
+}
+
+.app-shell.activity-theme .shell-body :is(.panel,.trade-terminal-snapshot,.overview-panel,.balance-card) {
+  background: var(--workspace-card) !important;
+  border-color: var(--workspace-border) !important;
+  border-radius: 11px !important;
+}
+
+.app-shell.activity-theme .shell-body :is(
+  .panel-heading,.terminal-card-heading,.terminal-chart-header,.goals-panel-heading,
+  .stock-terminal-chart-heading,.stock-terminal-heading,.trade-market-overview-head,.trade-market-list-bar,
+  .overview-panel-heading,.terminal-watch-head,.terminal-position-head,.terminal-trades-head,
+  .trade-market-table-head,.portfolio-history-head,.responsive-table th,.fit-pager-controls,
+  .terminal-portfolio-switch,.stock-terminal-quote-summary,.terminal-allocation,.chart-range-bar
+) {
+  background: var(--workspace-raised) !important;
+  border-color: var(--workspace-border) !important;
+}
+
+.app-shell.activity-theme .shell-body :is(.positive,.terminal-quote-change.up,.workspace-title > svg) {
+  color: var(--workspace-accent) !important;
+}
+
+.app-shell.activity-theme .shell-body :is(.negative,.terminal-quote-change.down) {
+  color: var(--workspace-negative) !important;
+}
+
+.app-shell.activity-theme .shell-body :is(.sidebar .nav-button.active,.screen-tabs button.active,
+.chart-range-bar button.active,.trade-market-asset-tabs button.active,.goals-category-tabs button.active,
+.stock-ticket-tabs button.current,.trade-terminal-snapshot.selected,.terminal-portfolio-switch button.active) {
+  background: var(--workspace-active) !important;
+  color: var(--workspace-accent) !important;
+  border-color: #286643 !important;
+}
+
+.app-shell.activity-theme .shell-body :is(.terminal-progress > span,.goals-progress-track i,.goals-stat-meter i) {
+  background: var(--workspace-accent) !important;
+}
+
+.app-shell.activity-theme .shell-body .reference-dashboard .terminal-chart-panel .chart-range-bar button.active,
+.app-shell.activity-theme .shell-body .sidebar .nav-button.active,
+.app-shell.activity-theme .shell-body .stock-ticket-presets button[aria-pressed="true"],
+.app-shell.activity-theme .shell-body .terminal-watch-row.selected {
+  color: var(--workspace-accent) !important;
+  background: var(--workspace-active) !important;
+  border-color: #286643 !important;
+  box-shadow: none !important;
+}
+.app-shell.activity-theme .shell-body .reference-dashboard .terminal-goal-desc i b { background: var(--workspace-accent) !important; }
+.app-shell.activity-theme .shell-body :is(.stock-terminal-hero,.stock-terminal-snapshot-range,.stock-terminal-position-brief) {
+  background: var(--workspace-card) !important;
+  border-color: var(--workspace-border) !important;
+}
+.app-shell.activity-theme .shell-body .reference-dashboard .terminal-chart-panel .candle-plot {
+  background: var(--workspace-bg) !important;
+}
+.app-shell.activity-theme .shell-body .reference-dashboard .terminal-chart-panel .candle-grid line { stroke: #202b34 !important; }
+
+.workspace-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.app-shell.activity-theme .main-content .headline.workspace-title { justify-content: flex-start; }
+.workspace-title h1 { margin: 0; font-size: clamp(20px, 2vw, 29px); letter-spacing: -.035em; }
+.workspace-title > svg { width: 22px; height: 22px; flex: none; }
+.workspace-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 9px;
+  min-height: 28px;
+  border: 1px solid #286643;
+  border-radius: 7px;
+  color: var(--workspace-accent);
+  background: var(--workspace-active);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.workspace-action:hover { background: #19432e; }
+:is(.workspace-title,.trade-terminal-title) > .workspace-action { margin-left: auto; }
+.sidebar-account { display: none; }
+.app-shell.activity-theme .reference-dashboard {
+  grid-template-rows: 32px minmax(82px,.72fr) minmax(0,2.5fr) minmax(0,1.6fr) !important;
+}
+.dashboard-sparkline {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  display: grid;
+  gap: 4px;
+  width: 31%;
+  color: var(--workspace-accent);
+}
+.dashboard-sparkline small { color: var(--workspace-muted); text-align: right; font-size: 9px; }
+.dashboard-sparkline svg { width: 100%; height: clamp(14px,3.8vh,45px); }
+.app-shell.activity-theme .reference-dashboard .terminal-activity-stat { position: relative; }
+.app-shell.activity-theme .reference-dashboard .terminal-activity-stat .terminal-muted { max-width: 67%; }
+
+.trade-terminal-snapshot > span { display: flex; align-items: center; gap: 6px; }
+.trade-terminal-snapshot .stock-mark { width: 20px; height: 20px; border: 0; }
+.trade-terminal .overview-pulse-panel { display: none; }
+.trade-terminal .overview-pulse-panel .breadth { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 7px 12px; gap: 8px; }
+.trade-terminal .overview-pulse-panel .breadth span { font-size: 11px; }
+.trade-terminal .overview-pulse-panel .breadth > div { padding: 7px 10px; background: var(--workspace-raised); border-radius: 7px; }
+.trade-terminal .overview-pulse-panel .breadth strong { font-size: 18px; }
+.trade-terminal .overview-pulse-panel .list-subhead { margin: 0; padding: 5px 12px; }
+.trade-terminal .overview-pulse-panel .overview-panel-heading { padding: 8px 12px; border-bottom: 1px solid var(--workspace-border); }
+.trade-terminal .overview-pulse-panel .overview-panel-heading h2,
+.trade-terminal .overview-pulse-panel .list-subhead { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; }
+.trade-terminal .overview-pulse-panel .breadth > div { display: grid; }
+.trade-terminal .overview-pulse-panel .plain-row,
+.trade-terminal .overview-pulse-panel .asset-cell { display: flex; align-items: center; gap: 7px; }
+.trade-terminal .overview-pulse-panel .plain-row {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 33px;
+  height: 33px;
+  padding-inline: 12px;
+  border: 0;
+  border-bottom: 1px solid var(--workspace-border);
+  background: transparent;
+  font-size: 12px;
+}
+.trade-terminal .overview-pulse-panel .stock-mark { width: 20px; height: 20px; }
+.trade-terminal .overview-pulse-panel .plain-row:hover { background: var(--workspace-raised); }
+
+.app-shell.activity-theme .main-content .page-insight {
+  position: relative;
+  padding-left: 51px !important;
+  justify-content: center;
+}
+.app-shell.activity-theme .main-content[data-page="portfolio"] > .content-wrap > .screen-tabs {
+  display: flex !important;
+}
+.app-shell.activity-theme .main-content[data-page="portfolio"] .portfolio-stack:is([data-pane="orders"],[data-pane="history"]) {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) !important;
+  grid-template-rows: minmax(0,1fr) !important;
+}
+.app-shell.activity-theme .main-content[data-page="portfolio"] .portfolio-stack > :is(.orders-panel,.portfolio-history-panel) {
+  grid-area: 1 / 1 !important;
+}
+.page-insight > svg {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  color: var(--workspace-accent);
+  background: var(--workspace-active);
+  border-radius: 7px;
+}
+.app-shell.activity-theme .details-stack :is(.portfolio-allocation,.rank-profile) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto !important;
+}
+.portfolio-rail { display: grid; align-content: start; gap: 9px; overflow: auto; }
+.portfolio-allocation .terminal-allocation { min-height: 151px; border-radius: 0 0 10px 10px; }
+.portfolio-recent ul { margin: 0; padding: 0; list-style: none; }
+.portfolio-recent li { display: grid; grid-template-columns: minmax(39px,.7fr) 1fr auto; align-items: center; gap: 6px; padding: 10px; border-top: 1px solid var(--workspace-border); font-size: 11px; }
+.portfolio-recent li > span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.app-shell.activity-theme .details-stack .rank-profile { align-self: start; }
+.portfolio-allocation .terminal-donut { width: min(125px, 45%); }
+.rank-profile-identity { display: flex; align-items: center; gap: 10px; padding: 14px 12px; min-width: 0; }
+.rank-profile-identity > strong { flex: 1; overflow-wrap: anywhere; }
+.rank-profile-identity > b { color: var(--workspace-accent); font-size: 22px; }
+.rank-profile dl { display: grid; gap: 0; padding: 0 12px 9px; margin: 0; font-variant-numeric: tabular-nums; }
+.rank-profile dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 0; border-top: 1px solid var(--workspace-border); }
+.rank-profile dt { color: var(--workspace-muted); }
+.rank-profile dd { margin: 0; font-weight: 650; text-align: right; }
+.app-shell.activity-theme .full-leader-row.self { background: var(--workspace-active) !important; box-shadow: inset 3px 0 var(--workspace-accent); }
+.full-leader-row .rank[data-medal="1"] { color: #f7cf66; }
+.full-leader-row .rank[data-medal="2"] { color: #cbd8e6; }
+.full-leader-row .rank[data-medal="3"] { color: #edab80; }
+
+.app-shell.activity-theme .goals-terminal .goals-primary {
+  background: linear-gradient(105deg,#10271e,var(--workspace-card) 70%) !important;
+  border-color: #26503a !important;
+}
+.goals-filterbar .goals-sort-label:first-of-type { margin-left: auto; }
+.achievement-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 180px),1fr));
+  grid-auto-rows: minmax(104px,auto);
+  align-content: start;
+  gap: 8px;
+  padding: 10px;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+.achievement-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  grid-template-rows: auto auto;
+  align-items: start;
+  gap: 7px 10px;
+  padding: 10px;
+  background: var(--workspace-raised);
+  border: 1px solid var(--workspace-border);
+  border-radius: 9px;
+}
+.achievement-tile.unlocked { background: linear-gradient(145deg,#143324,#101b18); border-color: #286643; }
+.achievement-emblem {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: #24313d;
+  color: #c2d2df;
+  border-radius: 10px;
+}
+.achievement-tile.unlocked .achievement-emblem { background: #174e32; color: var(--workspace-accent); }
+.achievement-tile h3 { margin: 0; font-size: 13px; line-height: 1.2; }
+.achievement-tile p { margin: 4px 0 0; color: #c2ceda; font-size: 11px; line-height: 1.3; }
+.achievement-tile-status { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; color: var(--workspace-muted); font-size: 11px; }
+.achievement-tile-status progress { flex: 1; min-width: 0; height: 7px; accent-color: var(--workspace-accent); }
+
+@media (min-width: 761px) {
+  .app-shell.activity-theme .reference-dashboard .terminal-middle {
+    grid-template-columns: minmax(0,3fr) minmax(175px,1fr) !important;
+  }
+  .app-shell.activity-theme .reference-dashboard .terminal-middle > .terminal-watch { grid-column: 2; grid-row: 1; }
+  .app-shell.activity-theme .reference-dashboard .terminal-middle > .terminal-chart-panel { grid-column: 1; grid-row: 1; }
+  .app-shell.activity-theme .reference-dashboard .terminal-lower {
+    grid-template-columns: minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr) !important;
+    grid-template-rows: minmax(0,1fr);
+  }
+  .app-shell.activity-theme .reference-dashboard .terminal-lower > .terminal-card { grid-row: 1; }
+  .app-shell.activity-theme .main-content[data-page="portfolio"] .portfolio-stack[data-pane="positions"],
+  .app-shell.activity-theme .main-content[data-page="leaderboard"] .details-stack {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(200px, .38fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    gap: 10px;
+  }
+  .app-shell.activity-theme .details-stack :is(.portfolio-rail,.rank-profile) { grid-area: 1 / 2; }
+  .app-shell.activity-theme .main-content .details-stack > .details-panel { grid-area: 1 / 1; }
+  .app-shell.activity-theme .goals-terminal .goals-body {
+    grid-template-columns: minmax(0,2.3fr) minmax(185px,1fr) !important;
+    grid-template-rows: repeat(2,minmax(0,1fr)) !important;
+  }
+  .app-shell.activity-theme .goals-body > .goals-featured { display: none !important; }
+  .app-shell.activity-theme .goals-body > .goals-all { grid-area: 1 / 1 / 3 / 2; }
+}
+@media (min-width: 1080px) {
+  .app-shell.activity-theme .shell-body,
+  .app-shell.activity-theme:has(.reference-dashboard) .shell-body {
+    grid-template-columns: 166px minmax(0,1fr) !important;
+  }
+  .app-shell.activity-theme .shell-body .sidebar,
+  .app-shell.activity-theme:has(.reference-dashboard) .shell-body .sidebar {
+    display: flex !important;
+    flex-direction: column;
+    width: 166px !important;
+    max-width: 166px;
+    padding: 13px 10px !important;
+    gap: 16px;
+    background: #0c1116 !important;
+    border-color: var(--workspace-border) !important;
+  }
+  .app-shell.activity-theme .shell-body .sidebar nav { gap: 4px !important; }
+  .app-shell.activity-theme .shell-body .sidebar .nav-button {
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding-inline: 10px !important;
+  }
+  .app-shell.activity-theme .shell-body .sidebar .nav-button svg { width: 17px; height: 17px; }
+  .app-shell.activity-theme .shell-body .sidebar .nav-button span:first-of-type { display: none !important; }
+  .app-shell.activity-theme .shell-body .sidebar .nav-button .full-label { display: block !important; font-size: 12px !important; }
+  .sidebar-account {
+    display: grid;
+    gap: 7px;
+    padding: 10px;
+    border: 1px solid var(--workspace-border);
+    border-radius: 9px;
+    background: var(--workspace-card);
+    font-variant-numeric: tabular-nums;
+  }
+  .sidebar-account > span { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--workspace-muted); }
+  .sidebar-account > strong { font-size: clamp(15px,1.45vw,21px); line-height: 1.1; }
+  .sidebar-account .workspace-action { margin-top: 4px; }
+  .app-shell.activity-theme .trade-terminal-main {
+    grid-template-rows: 36px minmax(60px,74px) minmax(0,1fr) !important;
+  }
+  .app-shell.activity-theme .trade-terminal .trade-terminal-workspace {
+    grid-template-columns: minmax(0,2.65fr) minmax(215px,1fr);
+    grid-template-rows: minmax(0,1.3fr) minmax(0,1fr);
+    gap: 9px;
+  }
+  .trade-market-overview { grid-area: 1 / 1; }
+  .trade-market-list { grid-area: 2 / 1 / 3 / 3; }
+  .app-shell.activity-theme .trade-market-list :is(.trade-market-table-head,.trade-market-table-row) {
+    grid-template-columns: minmax(73px,.75fr) minmax(112px,1.5fr) repeat(4,minmax(60px,.7fr)) minmax(90px,1fr) !important;
+  }
+  .app-shell.activity-theme .trade-market-list :is(.trade-market-table-head,.trade-market-table-row) > span:nth-child(2n),
+  .app-shell.activity-theme .trade-market-list :is(.trade-market-table-head,.trade-market-table-row) > span:nth-child(7) { display: block !important; }
+  .app-shell.activity-theme .trade-market-list .trade-market-table-row { height: 41px !important; }
+  .app-shell.activity-theme .trade-market-list .trade-market-table-symbol-details small { display: none; }
+  .app-shell.activity-theme .trade-terminal .overview-pulse-panel {
+    grid-area: 1 / 2;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .trade-terminal .overview-pulse-panel .fit-pager { flex: 1; min-height: 0; }
+  .app-shell.activity-theme .stock-terminal {
+    grid-template-columns: minmax(0,1fr) minmax(220px,.27fr) !important;
+    grid-template-rows: 25px 124px minmax(0,1fr) !important;
+  }
+  .app-shell.activity-theme .stock-terminal > .stock-terminal-rail { grid-area: 2 / 2 / 4 / 3 !important; }
+}
+
+@media (max-width: 760px) {
+  .app-shell.activity-theme .reference-dashboard {
+    grid-template-rows: 30px minmax(61px,auto) auto minmax(0,1fr) !important;
+  }
+  .workspace-title > svg,.dashboard-sparkline { display: none; }
+  .app-shell.activity-theme .main-content .page-insight { padding-left: 8px !important; }
+  .page-insight > svg { display: none; }
+  .app-shell.activity-theme .details-stack .portfolio-rail { display: none; }
+  .app-shell.activity-theme .details-stack .rank-profile {
+    flex: none;
+    max-height: 135px;
+  }
+  .rank-profile-identity { padding-block: 6px; }
+  .rank-profile dl div { padding-block: 4px; }
+  .app-shell.activity-theme .goals-filterbar { flex-wrap: wrap; height: auto; }
+}
+@media (max-width: 760px) and (min-height: 640px) {
+  .app-shell.activity-theme .main-content[data-page="portfolio"] .page-insights {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    flex: 0 0 92px;
+    height: 92px !important;
+    max-height: 92px;
+  }
+  .app-shell.activity-theme .main-content[data-page="portfolio"] .page-insight > small { display: none; }
+}
+@media (max-width: 470px) {
+  .app-shell.activity-theme .trade-terminal-title p { display: none; }
+  .workspace-action { font-size: 10px; padding-inline: 6px; }
+  .trade-terminal-snapshot .stock-mark { display: none; }
+}

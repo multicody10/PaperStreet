@@ -149,7 +149,7 @@ export function MarketMix() {
   </section>;
 }
 
-export function MarketPulse({ quotes, onStock }: { quotes: Quote[]; onStock: (symbol: SymbolCode) => void }) {
+export function MarketPulse({ quotes, onStock, compact = false }: { quotes: Quote[]; onStock: (symbol: SymbolCode) => void; compact?: boolean }) {
   const movers = [...quotes].sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct)).slice(0, 5);
   return <section className="overview-panel overview-pulse-panel">
     <PanelHeading icon={Activity} title="Market pulse"/>
@@ -158,7 +158,7 @@ export function MarketPulse({ quotes, onStock }: { quotes: Quote[]; onStock: (sy
       <strong className={tone(sign)}>{quotes.length ? quotes.filter(q => Math.sign(q.changePct) === sign).length : '—'}</strong>
     </div>)}</div>
     <h3 className="list-subhead">Biggest movers</h3>
-    <FitPager items={movers} rowHeight={47} compactRowHeight={45} empty="Waiting for market quotes."
+    <FitPager items={movers} rowHeight={compact ? 33 : 47} compactRowHeight={compact ? 33 : 45} empty="Waiting for market quotes."
       render={page => <div className="overview-pulse-rows">{page.map(q =>
         <button type="button" className="plain-row" key={q.symbol} onClick={() => onStock(q.symbol)}>
           <span className="asset-cell"><StockMark symbol={q.symbol}/><strong>{q.symbol}</strong></span>

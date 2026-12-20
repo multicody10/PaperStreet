@@ -17,46 +17,12 @@
   --red:#f26979;
   background:var(--dashboard-bg)!important;
 }
-.app-shell.activity-theme:has(.reference-dashboard) :is(.global-header,.sidebar){
+.app-shell.activity-theme:has(.reference-dashboard) .sidebar{
   background:linear-gradient(180deg,#111724 0%,#0a111d 100%)!important;
   border-color:#263448!important;
 }
 .app-shell.activity-theme:has(.reference-dashboard) .main-content{
   background:var(--dashboard-bg)!important;
-}
-.app-shell.activity-theme:has(.reference-dashboard) .global-header{
-  border-bottom:1px solid #253247!important;
-  grid-template-columns:minmax(190px,205px) minmax(0,1fr) minmax(285px,auto)!important;
-}
-.app-shell.activity-theme:has(.reference-dashboard) .brand{
-  border-right:1px solid #263448!important;
-}
-.app-shell.activity-theme:has(.reference-dashboard) .brand-words strong{
-  color:#f5f7fc!important;font-size:21px!important;font-weight:700!important;letter-spacing:-.055em;
-}
-.app-shell.activity-theme:has(.reference-dashboard) .brand-words strong span{
-  color:#f5f7fc!important;
-}
-.app-shell.activity-theme:has(.reference-dashboard) .header-market{
-  min-width:0;gap:clamp(8px,1.2vw,21px);overflow:hidden;
-}
-.app-shell.activity-theme:has(.reference-dashboard) .header-ticker{
-  min-width:0;border-color:#2a3548!important;
-}
-.app-shell.activity-theme:has(.reference-dashboard) .header-ticker :is(strong,span){
-  color:#e7ecf5!important;
-}
-.app-shell.activity-theme:has(.reference-dashboard) .header-market-status.open{
-  color:var(--dashboard-gain)!important;
-}
-.app-shell.activity-theme:has(.reference-dashboard) .header-market-status.open .status-dot{
-  background:var(--dashboard-gain)!important;
-}
-.app-shell.activity-theme:has(.reference-dashboard) .header-search{
-  background:#0c1421!important;border:1px solid #324058!important;border-radius:9px!important;
-}
-.app-shell.activity-theme:has(.reference-dashboard) .header-actions .icon-button{
-  color:#c8d7e9!important;
 }
 .app-shell.activity-theme:has(.reference-dashboard) .shell-body{
   grid-template-columns:106px minmax(0,1fr)!important;
@@ -364,9 +330,6 @@
   }
   .app-shell.activity-theme:has(.reference-dashboard) .sidebar .nav-button{
     height:59px!important;min-height:59px!important;gap:4px!important;
-  }
-  .app-shell.activity-theme:has(.reference-dashboard) .global-header{
-    grid-template-columns:170px minmax(0,1fr) minmax(235px,auto)!important;
   }
   .app-shell.activity-theme .reference-dashboard{
     grid-template-rows:minmax(83px,.63fr) minmax(0,2.2fr) minmax(0,1.65fr)!important;

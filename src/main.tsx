@@ -1,10 +1,10 @@
-import { tradeVerb, type OrderSide } from '../shared/gameplay';
+import { isBuySide, orderLabel, tradeVerb, type OrderSide } from '../shared/gameplay';
 import { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DiscordSDK } from '@discord/embedded-app-sdk';
 import {
   ArrowLeftRight, ArrowUpRight, CheckCircle2,
-  LayoutDashboard, RefreshCw, Search, TrendingDown,
+  BarChart3, BriefcaseBusiness, Layers, LayoutDashboard, RefreshCw, Search, TrendingDown,
   TrendingUp, Trophy, Wallet, Award, X,
 } from 'lucide-react';
 import type { ChartHistory, HistoryRange, Leader, Portfolio, Quote, SymbolCode, Trade } from '../shared/stocks';
@@ -14,7 +14,7 @@ import { money } from './PriceChart';
 import { Challenges, OrderList } from './Challenges';
 import { PortfolioHistory } from './PortfolioHistory';
 import { StockTerminal } from './StockTerminal';
-import { TradingDashboard } from './TradingDashboard';
+import { Allocation, TradingDashboard } from './TradingDashboard';
 import { TradeTerminal } from './TradeTerminal';
 import { FitPager, SectionTabs } from './FitPager';
 import { StockMark } from './StockMark';
@@ -45,6 +45,7 @@ import './chart-status.css';
 import './stock-page-cleanup.css';
 import './dashboard-goals-fix.css';
 import './paperstreet-black.css';
+import './workspace.css';
 import brandMark from './assets/paperstreet-mark.svg';
 import { Overview } from './Overview';
 import { MarketSchedule } from './MarketSchedule';
@@ -103,6 +104,7 @@ function App() {
   const [pending, setPending] = useState(false);
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: 'ok' | 'error'; message: string } | null>(null);
+  const [summaryPage, setSummaryPage] = useState<Page | null>(null);
   const [quickSearch,setQuickSearch] = useState('');
   const [history, setHistory] = useState<{ key: string; data?: ChartHistory; error?: string }>();
   const [historyRange, setHistoryRange] = useState<HistoryRange>('1W');
@@ -112,10 +114,12 @@ function App() {
   const currentHistory = history?.key === historyKey ? history : undefined;
 
   function goToPage(page: Page) {
+    setSummaryPage(null);
     setTab(page);
     window.history.pushState(null, '', appHash(page));
   }
   function openStock(symbol: SymbolCode, nextSide: OrderSide = 'BUY') {
+    setSummaryPage(null);
     setSelectedSymbol(symbol);
     setSide(nextSide);
     setShares('1');
@@ -128,6 +132,7 @@ function App() {
   useEffect(() => {
     const syncRoute = () => {
       const route = parseAppHash(window.location.hash);
+      setSummaryPage(null);
       setTab(route.view);
       if(window.location.hash==='#/history')setPortfolioPane('history');
       setSelectedSymbol(route.symbol);
@@ -318,7 +323,9 @@ function App() {
     );
   }
 
-  const overview: boolean = tab === 'dashboard' || tab === 'trade';
+  const overview = (tab === 'dashboard' || tab === 'trade') && summaryPage === tab;
+  const rank = leaders.findIndex(leader => leader.userId === account.id);
+  const ownRank = rank < 0 ? undefined : leaders[rank];
   const title = tab === 'dashboard' ? 'Dashboard' :
     tab === 'trade' ? 'Trade' :
     tab === 'portfolio' ? 'Portfolio' :
@@ -378,16 +385,25 @@ function App() {
               </button>;
             })}
           </nav>
+          {portfolio && <div className="sidebar-account">
+            <span><Wallet size={16} aria-hidden="true"/> Paper account</span>
+            <strong>{money(portfolio.equityCents)}</strong>
+            <span className={portfolio.profitCents >= 0 ? 'positive' : 'negative'}>{signedMoney(portfolio.profitCents)} all time</span>
+            <button type="button" className="workspace-action" onClick={() => goToPage('portfolio')}>View portfolio <ArrowUpRight size={14}/></button>
+          </div>}
         </aside>
         <main className="main-content" data-page={tab}>
           <div className="content-wrap">
-            {tab !== 'stock' && tab !== 'dashboard' && tab !== 'trade' && tab !== 'challenges' && <div className="headline"><h1>{title}</h1></div>}
+            {tab !== 'stock' && tab !== 'dashboard' && tab !== 'trade' && tab !== 'challenges' && <div className="headline workspace-title">
+              {tab === 'portfolio' ? <BriefcaseBusiness aria-hidden="true"/> : <Trophy aria-hidden="true"/>}
+              <h1>{title}</h1>
+            </div>}
             {overview ? <>
               {account && !config?.dataConfigured && <div className="feedback error" role="alert"><span><X size={17}/> Market data is not configured. Set FINNHUB_API_KEY in the Worker.</span></div>}
               {feedback && <div className={`feedback ${feedback.kind}`} role="status"><span>{feedback.kind === 'ok' ? <CheckCircle2 size={17}/> : <X size={17}/>} {feedback.message}</span><button type="button" aria-label="Dismiss notice" onClick={() => setFeedback(null)}><X size={16}/></button></div>}
               <Overview key={tab} markets={tab === 'trade'} portfolio={portfolio} quotes={quotes} trades={trades} leaders={leaders}
-                userId={undefined} startingCash={config?.startingCashCents ?? STARTING_CASH_CENTS}
-                onStock={openStock} onMarkets={()=>goToPage('trade')} onAnalytics={()=>goToPage('dashboard')}
+                userId={tab === 'dashboard' ? account.id : undefined} startingCash={config?.startingCashCents ?? STARTING_CASH_CENTS}
+                onStock={openStock} onMarkets={()=>goToPage('trade')} onReturn={()=>setSummaryPage(null)}
                 onPortfolio={()=>goToPage('portfolio')} onRankings={()=>goToPage('leaderboard')}
                 onHistory={()=>{setPortfolioPane('history');goToPage('portfolio')}}/>
             </> : <>
@@ -396,14 +412,14 @@ function App() {
 
               {(tab === 'portfolio' || tab === 'leaderboard') && <section className={'page-insights '+(tab === 'leaderboard'?'leaderboard-insights':'')} aria-label={tab === 'portfolio'?'Portfolio summary':'Leaderboard summary'}>
                  {tab === 'portfolio' ? <>
-                   <div className="panel page-insight"><span>Account equity</span><strong>{portfolio?money(portfolio.equityCents):'—'}</strong><small>Virtual account balance</small></div>
-                   <div className="panel page-insight"><span>Available cash</span><strong>{portfolio?money(portfolio.cashCents):'—'}</strong><small>{portfolio?.marginDebtCents? 'Margin debt '+money(portfolio.marginDebtCents):'Buying power'}</small></div>
-                   <div className="panel page-insight"><span>Invested</span><strong>{portfolio?money(portfolio.investedCents):'—'}</strong><small>{portfolio?portfolio.positions.length:0} open positions</small></div>
-                   <div className="panel page-insight"><span>Total return</span><strong className={portfolio?(portfolio.profitCents>=0?'positive':'negative'):''}>{portfolio?signedMoney(portfolio.profitCents):'—'}</strong><small>Since account creation</small></div>
+                   <div className="panel page-insight"><Wallet aria-hidden="true"/><span>Account equity</span><strong>{portfolio?money(portfolio.equityCents):'—'}</strong><small>Virtual account balance</small></div>
+                   <div className="panel page-insight"><BriefcaseBusiness aria-hidden="true"/><span>Available cash</span><strong>{portfolio?money(portfolio.cashCents):'—'}</strong><small>{portfolio?.marginDebtCents? 'Margin debt '+money(portfolio.marginDebtCents):'Buying power'}</small></div>
+                   <div className="panel page-insight"><Layers aria-hidden="true"/><span>Invested</span><strong>{portfolio?money(portfolio.investedCents):'—'}</strong><small>{portfolio?portfolio.positions.length:0} open positions</small></div>
+                   <div className="panel page-insight"><TrendingUp aria-hidden="true"/><span>Total return</span><strong className={portfolio?(portfolio.profitCents>=0?'positive':'negative'):''}>{portfolio?signedMoney(portfolio.profitCents):'—'}</strong><small>Since account creation</small></div>
                  </> : <>
-                   <div className="panel page-insight"><span>Ranked traders</span><strong>{leaders.length}</strong><small>Active leaderboard entries</small></div>
-                   <div className="panel page-insight"><span>Leading equity</span><strong>{leaders[0]?money(leaders[0].equityCents):'—'}</strong><small>{leaders[0]?short(leaders[0].displayName):'No ranked traders'}</small></div>
-                   <div className="panel page-insight"><span>Your rank</span><strong>{leaders.findIndex(leader=>leader.userId===account?.id)>=0?'#'+(leaders.findIndex(leader=>leader.userId===account.id)+1):'—'}</strong><small>{leaders.some(leader=>leader.userId===account.id)?'Your position':'Not on leaderboard'}</small></div>
+                   <div className="panel page-insight"><BarChart3 aria-hidden="true"/><span>Ranked traders</span><strong>{leaders.length}</strong><small>Active leaderboard entries</small></div>
+                   <div className="panel page-insight"><Trophy aria-hidden="true"/><span>Leading equity</span><strong>{leaders[0]?money(leaders[0].equityCents):'—'}</strong><small>{leaders[0]?short(leaders[0].displayName):'No ranked traders'}</small></div>
+                   <div className="panel page-insight"><Award aria-hidden="true"/><span>Your rank</span><strong>{ownRank ? '#' + (rank + 1) : '—'}</strong><small>{ownRank ? 'Ranked by equity' : 'Unranked'}</small></div>
                  </>}
                </section>}
                {tab === 'portfolio' && <SectionTabs label="Portfolio panels" value={portfolioPane} onChange={setPortfolioPane}
@@ -413,25 +429,57 @@ function App() {
                 selectedSymbol={selectedSymbol} setSelectedSymbol={setSelectedSymbol}
                 onOpenStock={symbol=>openStock(symbol)} onNavigate={goToPage}
                 onHistory={()=>{setPortfolioPane('history');goToPage('portfolio')}}
+                onSummary={()=>setSummaryPage('dashboard')}
                 selected={selected} history={currentHistory?.data} historyError={currentHistory?.error}
                 range={historyRange} setRange={setHistoryRange}
               /> : tab === 'trade' ? <TradeTerminal
                 quotes={quotes} selectedSymbol={selectedSymbol} openStock={symbol=>openStock(symbol)}
+                setSelectedSymbol={setSelectedSymbol} onSummary={()=>setSummaryPage('trade')}
                 history={currentHistory?.data} historyError={currentHistory?.error}
                 range={historyRange} setRange={setHistoryRange}
               /> : tab === 'stock' ? <StockTerminal key={selectedSymbol}
                 symbol={selectedSymbol} quote={selected} quotes={quotes} portfolio={portfolio} trades={trades}
                 history={currentHistory?.data} historyError={currentHistory?.error}
                 range={historyRange} setRange={setHistoryRange} pane={stockPane} setPane={setStockPane}
-                onBack={()=>goToPage('trade')} openStock={symbol=>openStock(symbol)} openPortfolio={()=>goToPage('portfolio')}
+                onBack={()=>goToPage('trade')} openStock={symbol=>openStock(symbol)} openPortfolio={()=>{setPortfolioPane('orders');goToPage('portfolio')}}
                 side={side} setSide={setSide} shares={shares} setShares={setShares}
                 orderKind={effectiveOrderKind} setOrderKind={setOrderKind} triggerPrice={triggerPrice} setTriggerPrice={setTriggerPrice}
                 total={total} canSubmit={canSubmitOrder} pending={pending} execute={()=>void execute()}
                 predictions={predictions} forecastPending={forecastPending} submitForecast={(symbol,direction)=>void submitForecast(symbol,direction)}
               /> : tab === 'challenges' ? <Challenges achievements={achievements} portfolio={portfolio}/> : <div className={tab === 'portfolio' ? 'details-stack portfolio-stack' : 'details-stack'} data-pane={tab === 'portfolio' ? portfolioPane : 'positions'}>
-                {tab === 'portfolio' && <OrderList orders={orders} onCancel={id => void cancelQueuedOrder(id)} canceling={cancelingOrder}/>}
-                 {tab === 'portfolio' && <PortfolioHistory trades={trades}/>}
-                <section className="panel details-panel">
+                {tab === 'portfolio' && portfolioPane === 'orders' && <OrderList orders={orders} onCancel={id => void cancelQueuedOrder(id)} canceling={cancelingOrder}/>}
+                {tab === 'portfolio' && portfolioPane === 'history' && <PortfolioHistory trades={trades}/>}
+                {tab === 'portfolio' && portfolioPane === 'positions' && <aside className="portfolio-rail" aria-label="Portfolio insights">
+                  <section className="panel portfolio-allocation">
+                    <div className="panel-heading"><h2><Layers size={18}/> Asset allocation</h2></div>
+                    <Allocation portfolio={portfolio}/>
+                  </section>
+                  <section className="panel portfolio-recent">
+                    <div className="panel-heading"><h2>Recent fills</h2>
+                      <button type="button" className="workspace-action" onClick={()=>setPortfolioPane('history')}>View history</button>
+                    </div>
+                    {trades.length ? <ul>{trades.slice(0,3).map(trade=><li key={trade.id}>
+                      <span className={isBuySide(trade.side)?'positive':'negative'}>{orderLabel(trade.side)}</span>
+                      <strong>{trade.symbol}</strong>
+                      <span>{trade.shares} × {money(trade.priceCents)}</span>
+                    </li>)}</ul> : <p className="rail-empty">No executed trades.</p>}
+                  </section>
+                </aside>}
+                {tab === 'leaderboard' && <aside className="panel rank-profile">
+                  <div className="panel-heading"><h2><Award size={18}/> Your standing</h2></div>
+                  {ownRank ? <>
+                    <div className="rank-profile-identity">
+                      <ProfileAvatar className="leader-avatar" url={account.avatarUrl} name={account.displayName}/>
+                      <strong>{account.displayName}</strong><b>#{rank + 1}</b>
+                    </div>
+                    <dl>
+                      <div><dt>Account equity</dt><dd>{money(ownRank.equityCents)}</dd></div>
+                      <div><dt>All time gain</dt><dd className={ownRank.changeCents >= 0 ? 'positive' : 'negative'}>{signedMoney(ownRank.changeCents)}</dd></div>
+                      {rank > 0 && <div><dt>Gap to first</dt><dd>{money(Math.max(0, leaders[0].equityCents - ownRank.equityCents))}</dd></div>}
+                    </dl>
+                  </> : <p className="rail-empty">Your rank will appear once your account is listed.</p>}
+                </aside>}
+                {(tab === 'leaderboard' || portfolioPane === 'positions') && <section className="panel details-panel">
                   <div className="panel-heading details-heading">
                     <h2>{tab==='portfolio'?'Positions':'Top traders'}</h2>
                     <span className="count-pill">{tab==='portfolio'?(portfolio?.positions.length??0)+' POSITIONS':leaders.length+' TRADERS'}</span>
@@ -449,7 +497,7 @@ function App() {
                       </tr>)}</tbody></table></div>}/>
                   : <FitPager items={leaders} rowHeight={65} compactRowHeight={72} empty="No traders yet."
                     render={(items,start)=><div className="full-leaderboard">{items.map((leader,i)=><div key={leader.userId} className={'full-leader-row '+(leader.userId===account.id?'self':'')}>
-                      <span className="rank">#{start+i+1}</span>
+                      <span className="rank" data-medal={start+i<3 ? start+i+1 : undefined}>#{start+i+1}</span>
                       <ProfileAvatar className="leader-avatar" url={leader.avatarUrl} name={leader.displayName}/>
                       <span className="full-leader-name"><strong>{leader.displayName}</strong>{leader.userId===account.id&&<small>YOU</small>}</span>
                       <span className="full-leader-value"><strong>{money(leader.equityCents)}</strong>
@@ -458,7 +506,7 @@ function App() {
                     </div>)}</div>}/>
                   
                   }
-              </section></div>}
+              </section>}</div>}
               
             </>}
           </div>
