@@ -11,7 +11,7 @@ export type SortMode = 'symbol'|'change'|'price';
 
 export type TradeTerminalProps = {
   quotes:Quote[];selectedSymbol:SymbolCode;openStock:(symbol:SymbolCode)=>void;
-  setSelectedSymbol:(symbol:SymbolCode)=>void;onSummary:()=>void;
+  setSelectedSymbol:(symbol:SymbolCode)=>void;
   history?:ChartHistory;historyError?:string;range:HistoryRange;setRange:(range:HistoryRange)=>void;
 };
 const snapshotSymbols:SymbolCode[]=['SPY','AAPL','MSFT','NVDA','TSLA'];
@@ -28,7 +28,7 @@ export function selectTradeQuotes(quotes:readonly Quote[],filter:AssetFilter,sea
       b.priceCents-a.priceCents||a.symbol.localeCompare(b.symbol));
 }
 export function TradeTerminal(p:TradeTerminalProps) {
-  const [section,setSection]=useState<'overview'|'stocks'>('overview');
+  const [section,setSection]=useState<'overview'|'stocks'|'pulse'>('overview');
   const [search,setSearch]=useState('');
   const [assetFilter,setAssetFilter]=useState<AssetFilter>('all');
   const [sort,setSort]=useState<SortMode>('symbol');
@@ -39,7 +39,7 @@ export function TradeTerminal(p:TradeTerminalProps) {
     <div className="trade-terminal-main">
       <div className="trade-terminal-title">
         <h1>Markets</h1><p>Tracked assets and daily price moves</p>
-        <button type="button" className="workspace-action" onClick={p.onSummary}>Market summary <ArrowUpRight size={14}/></button>
+
       </div>
       <div className="trade-terminal-strip" aria-label="Tracked market prices">
         {snapshotSymbols.map(symbol=>{
@@ -53,7 +53,41 @@ export function TradeTerminal(p:TradeTerminalProps) {
           </button>;
         })}
       </div>
-      <div className="trade-terminal-workspace" aria-label="Market chart and stock list">
+      <div className="trade-terminal-workspace" aria-label="Assets, market chart and market pulse">
+      <section className="panel trade-market-list" aria-label="Assets">
+        <div className="trade-market-list-bar">
+          <div className="trade-market-asset-tabs" role="group" aria-label="Asset type">
+            {([{id:'all',name:'All'},{id:'stocks',name:'Stocks'},{id:'etf',name:'ETFs'}] as const)
+              .map(item=><button type="button" key={item.id} className={assetFilter===item.id?'active':''}
+                aria-pressed={assetFilter===item.id} onClick={()=>setAssetFilter(item.id)}>{item.name}</button>)}
+          </div><span className="trade-market-list-count">{filtered.length} assets</span>
+        </div>
+        <div className="trade-market-filters">
+          <label className="trade-market-sort-label" htmlFor="trade-market-sort"><SlidersHorizontal size={14}/> Sort</label>
+          <select id="trade-market-sort" aria-label="Sort assets" value={sort} onChange={e=>setSort(e.target.value as SortMode)}>
+            <option value="symbol">Symbol</option><option value="change">Change %</option><option value="price">Last price</option>
+          </select>
+          <label className="trade-market-search"><Search size={15}/><input type="search" value={search}
+            onChange={e=>setSearch(e.target.value)} placeholder="Search stocks…" aria-label="Search stocks"/></label>
+        </div>
+        <div className="trade-market-table-head">
+          <span>Symbol</span><span>Company</span><span>Price</span><span>Change</span>
+          <span>Change %</span><span>Prev close</span><span>Day range</span>
+        </div>
+        <FitPager continuous items={filtered}
+          empty={p.quotes.length?'No matching assets':'No verified quotes available'}
+          render={items=><div className="trade-market-table-body">{items.map(q=>
+            <button type="button" className={'trade-market-table-row '+(selected?.symbol===q.symbol?'selected':'')}
+              key={q.symbol} onClick={()=>choose(q.symbol)} title={'Open '+q.symbol+' trading page'}>
+              <strong className="trade-market-table-symbol"><StockMark symbol={q.symbol}/><span className="trade-market-table-symbol-details"><b>{q.symbol}</b><small>{q.name}</small></span></strong>
+              <span className="trade-market-table-company">{q.name}{q.stale?' · Delayed':''}</span>
+              <span>{money(q.priceCents)}</span>
+              <span className={q.changePct>=0?'positive':'negative'}>{signedMoney(q.priceCents-q.previousCloseCents)}</span>
+              <span className={q.changePct>=0?'positive':'negative'}>{signedPercent(q.changePct)}</span>
+              <span>{money(q.previousCloseCents)}</span>
+              <span className="trade-market-table-range"><DayRange quote={q}/></span>
+            </button>)}</div>}/>
+      </section>
       <section className="panel trade-market-overview">
         <div className="trade-market-overview-head">
           <h2>Market overview <small>{p.selectedSymbol}{selected?.stale?' · Delayed':''}</small></h2>
@@ -83,43 +117,9 @@ export function TradeTerminal(p:TradeTerminalProps) {
         </div>
       </section>
       <MarketPulse quotes={p.quotes} onStock={choose} compact/>
-      <section className="panel trade-market-list">
-        <div className="trade-market-list-bar">
-          <div className="trade-market-asset-tabs" role="group" aria-label="Asset type">
-            {([{id:'all',name:'All'},{id:'stocks',name:'Stocks'},{id:'etf',name:'ETFs'}] as const)
-              .map(item=><button type="button" key={item.id} className={assetFilter===item.id?'active':''}
-                aria-pressed={assetFilter===item.id} onClick={()=>setAssetFilter(item.id)}>{item.name}</button>)}
-          </div><span className="trade-market-list-count">{filtered.length} assets</span>
-        </div>
-        <div className="trade-market-filters">
-          <label className="trade-market-sort-label" htmlFor="trade-market-sort"><SlidersHorizontal size={14}/> Sort</label>
-          <select id="trade-market-sort" value={sort} onChange={e=>setSort(e.target.value as SortMode)}>
-            <option value="symbol">Symbol</option><option value="change">Change %</option><option value="price">Last price</option>
-          </select>
-          <label className="trade-market-search"><Search size={15}/><input type="search" value={search}
-            onChange={e=>setSearch(e.target.value)} placeholder="Search stocks…" aria-label="Search stocks"/></label>
-        </div>
-        <div className="trade-market-table-head">
-          <span>Symbol</span><span>Company</span><span>Price</span><span>Change</span>
-          <span>Change %</span><span>Prev close</span><span>Day range</span>
-        </div>
-        <FitPager items={filtered} rowHeight={41} compactRowHeight={44} compactBreakpoint={1050}
-          empty={p.quotes.length?'No matching assets':'No verified quotes available'}
-          render={items=><div className="trade-market-table-body">{items.map(q=>
-            <button type="button" className={'trade-market-table-row '+(selected?.symbol===q.symbol?'selected':'')}
-              key={q.symbol} onClick={()=>choose(q.symbol)} title={'Open '+q.symbol+' trading page'}>
-              <strong className="trade-market-table-symbol"><StockMark symbol={q.symbol}/><span className="trade-market-table-symbol-details"><b>{q.symbol}</b><small>{q.name}</small></span></strong>
-              <span className="trade-market-table-company">{q.name}{q.stale?' · Delayed':''}</span>
-              <span>{money(q.priceCents)}</span>
-              <span className={q.changePct>=0?'positive':'negative'}>{signedMoney(q.priceCents-q.previousCloseCents)}</span>
-              <span className={q.changePct>=0?'positive':'negative'}>{signedPercent(q.changePct)}</span>
-              <span>{money(q.previousCloseCents)}</span>
-              <span className="trade-market-table-range"><DayRange quote={q}/></span>
-            </button>)}</div>}/>
-      </section>
       </div>
     </div>
-    <SectionTabs items={[{id:'overview',label:'Overview'},{id:'stocks',label:'All stocks'}]}
+    <SectionTabs items={[{id:'overview',label:'Chart'},{id:'stocks',label:'All stocks'},{id:'pulse',label:'Market pulse'}]}
       value={section} onChange={setSection} label="Trade sections"/>
   </div>;
 }

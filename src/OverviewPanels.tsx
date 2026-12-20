@@ -158,7 +158,7 @@ export function MarketPulse({ quotes, onStock, compact = false }: { quotes: Quot
       <strong className={tone(sign)}>{quotes.length ? quotes.filter(q => Math.sign(q.changePct) === sign).length : '—'}</strong>
     </div>)}</div>
     <h3 className="list-subhead">Biggest movers</h3>
-    <FitPager items={movers} rowHeight={compact ? 33 : 47} compactRowHeight={compact ? 33 : 45} empty="Waiting for market quotes."
+    <FitPager items={movers} continuous={compact} rowHeight={47} compactRowHeight={45} empty="Waiting for market quotes."
       render={page => <div className="overview-pulse-rows">{page.map(q =>
         <button type="button" className="plain-row" key={q.symbol} onClick={() => onStock(q.symbol)}>
           <span className="asset-cell"><StockMark symbol={q.symbol}/><strong>{q.symbol}</strong></span>

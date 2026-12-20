@@ -12,7 +12,6 @@ const stock=read('src/StockTerminal.tsx');
 test('the signed-in dashboard renders the trading workspace by default',()=>{
   assert.match(main,/if \(!account\) \{\s*return \(/);
   assert.match(main,/className="auth-loading-screen"/);
-  assert.match(main,/const overview = \(tab === 'dashboard' \|\| tab === 'trade'\) && summaryPage === tab/);
   assert.match(main,/tab === 'dashboard' \? <TradingDashboard/);
   assert.match(main,/import '\.\/viewport-fit\.css';\s*import '\.\/dashboard-reference\.css';/);
   assert.match(dashboard,/className="terminal-dashboard reference-dashboard"/);

@@ -5,25 +5,21 @@ import { test } from 'node:test';
 const read=(path:string)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const main=read('src/main.tsx');
 const css=read('src/activity-unified.css');
-const overview=read('src/Overview.tsx');
-const panels=read('src/OverviewPanels.tsx');
+const dashboard=read('src/TradingDashboard.tsx');
 const trade=read('src/TradeTerminal.tsx');
 const stock=read('src/StockTerminal.tsx');
 
-test('the optional Overview remains available after Discord auth',()=>{
+test('Dashboard and Markets stay in the current workspace after Discord auth',()=>{
   assert.match(main,/import '\.\/overview\.css';\s*import '\.\/activity-shell\.css';\s*import '\.\/activity-unified\.css';/);
   assert.match(main,/className="app-shell activity-theme"/);
-  assert.match(main,/<Overview key=\{tab\}/);
   assert.match(main,/brandMark/);
+  assert.doesNotMatch(main,/<Overview\b|summaryPage/);
+  assert.doesNotMatch(dashboard,/Account overview|onSummary/);
+  assert.doesNotMatch(trade,/Market summary|onSummary/);
   assert.match(main,/if \(!account\) \{\s*return \(/);
   assert.match(main,/className="auth-loading-screen"/);
-  assert.match(main,/const overview = \(tab === 'dashboard' \|\| tab === 'trade'\) && summaryPage === tab/);
-  assert.match(main,/onReturn=\{\(\)=>setSummaryPage\(null\)\}/);
   assert.doesNotMatch(main,/setAnalytics|className="analytics-return"/);
   assert.match(main,/tab === 'dashboard' \? <TradingDashboard/);
-  assert.match(overview,/MarketList/);
-  assert.match(panels,/const stocks = STOCKS\.map/);
-  assert.match(panels,/quotes\.find\(q => q\.symbol === symbol\)/);
 });
 
 test('Trading and real-data views are preserved across all routes',()=>{

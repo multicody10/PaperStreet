@@ -9,41 +9,54 @@ export function isCompactPager(width:number,viewportWidth:number,breakpoint:numb
   return viewportWidth<=breakpoint || (!viewportOnly && width<breakpoint);
 }
 
-/** Paginates against actual rendered space, not an assumed fixed screen size. */
-export function FitPager<T>({items,render,rowHeight=62,compactRowHeight=rowHeight,compactBreakpoint=630,compactByViewport=false,overhead=0,empty='Nothing to show',className=''}:{
+export function listPageSize(itemCount:number,height:number,rowHeight:number,controlsHeight:number,overhead=0):number {
+  const fits = pageCapacity(height,rowHeight,overhead);
+  if (itemCount <= fits) return 0;
+  const pagedCapacity = pageCapacity(height-controlsHeight,rowHeight,overhead);
+  return pagedCapacity >= 2 ? pagedCapacity : 0;
+}
+
+/** Scrolls when a panel cannot fit at least two rows and paging controls. */
+export function FitPager<T>({items,render,rowHeight=62,compactRowHeight=rowHeight,compactBreakpoint=630,compactByViewport=false,overhead=0,empty='Nothing to show',className='',continuous=false}:{
   items:readonly T[]; render:(page:T[],start:number)=>ReactNode;
-  rowHeight?:number;compactRowHeight?:number;compactBreakpoint?:number;compactByViewport?:boolean;overhead?:number;empty?:string;className?:string;
+  rowHeight?:number;compactRowHeight?:number;compactBreakpoint?:number;compactByViewport?:boolean;overhead?:number;empty?:string;className?:string;continuous?:boolean;
 }) {
   const target=useRef<HTMLDivElement|null>(null);
-  const [bounds,setBounds]=useState(()=>({height:240,width:800,viewportWidth:window.innerWidth}));
+  const controls=useRef<HTMLDivElement|null>(null);
+  const [bounds,setBounds]=useState({height:0,width:0,viewportWidth:0,controlsHeight:0});
   const [page,setPage]=useState(0);
   useEffect(()=>{
     const el=target.current;
-    if (!el) return;
+    const footer=controls.current;
+    if (continuous || !el || !footer) return;
     const measure=()=>setBounds(previous=>{
-      const next={height:el.clientHeight,width:el.clientWidth,viewportWidth:window.innerWidth};
-      return next.height===previous.height&&next.width===previous.width&&next.viewportWidth===previous.viewportWidth?previous:next;
+      const next={height:el.clientHeight,width:el.clientWidth,viewportWidth:window.innerWidth,controlsHeight:footer.offsetHeight};
+      return next.height===previous.height&&next.width===previous.width&&next.viewportWidth===previous.viewportWidth&&
+        next.controlsHeight===previous.controlsHeight?previous:next;
     });
     const observer=new ResizeObserver(measure);
     observer.observe(el);
+    observer.observe(footer);
     window.addEventListener('resize',measure);
     measure();
     return ()=>{observer.disconnect();window.removeEventListener('resize',measure);};
-  },[]);
+  },[continuous]);
   const compact=isCompactPager(bounds.width,bounds.viewportWidth,compactBreakpoint,compactByViewport);
-  const size=pageCapacity(bounds.height,compact?compactRowHeight:rowHeight,overhead);
-  const pages=Math.max(1,Math.ceil(items.length/size));
+  const size=continuous?0:listPageSize(items.length,bounds.height,compact?compactRowHeight:rowHeight,bounds.controlsHeight,overhead);
+  const pages=size?Math.ceil(items.length/size):1;
   const current=Math.min(page,pages-1);
   const start=current*size;
-  return <div className={'fit-pager '+className}>
-    <div className="fit-pager-viewport" ref={target}>
-      {items.length?render(items.slice(start,start+size),start):<div className="rail-empty">{empty}</div>}
+  return <div className={'fit-pager '+className} data-paginated={size>0} ref={target}>
+    <div className="fit-pager-viewport" tabIndex={!size&&items.length ? 0 : undefined}>
+      {items.length?render(size?items.slice(start,start+size):items.slice(),start):<div className="rail-empty">{empty}</div>}
     </div>
-    <div className="fit-pager-controls" aria-label="List pages">
-      <button type="button" onClick={()=>setPage(Math.max(0,current-1))} disabled={current===0} aria-label="Previous page"><ChevronLeft size={16}/></button>
-      <span aria-live="polite">{items.length?start+1:0}–{Math.min(items.length,start+size)} of {items.length}</span>
-      <button type="button" onClick={()=>setPage(Math.min(pages-1,current+1))} disabled={current>=pages-1} aria-label="Next page"><ChevronRight size={16}/></button>
-    </div>
+    {!continuous && <div className="fit-pager-controls" aria-label="List pages" aria-hidden={!size} ref={controls}>
+      {size>0 && <>
+        <button type="button" onClick={()=>setPage(Math.max(0,current-1))} disabled={current===0} aria-label="Previous page"><ChevronLeft size={16}/></button>
+        <span aria-live="polite">{start+1}–{Math.min(items.length,start+size)} of {items.length}</span>
+        <button type="button" onClick={()=>setPage(Math.min(pages-1,current+1))} disabled={current>=pages-1} aria-label="Next page"><ChevronRight size={16}/></button>
+      </>}
+    </div>}
   </div>;
 }
 

@@ -19,7 +19,6 @@ test('unauthenticated startup shows only a full-screen Discord loading view',()=
   assert.match(app,/if \(!account\) \{\s*return \(/);
   assert.match(app,/className="auth-loading-screen"/);
   assert.match(app,/authError\s*\?/);
-  assert.match(app,/const overview = \(tab === 'dashboard' \|\| tab === 'trade'\) && summaryPage === tab/);
   assert.doesNotMatch(app,/welcome-panel|Browse markets/);
   assert.match(index,/<div id="root"><main class="auth-loading-screen"/);
   assert.match(index,/Connecting to Discord…/);
@@ -77,7 +76,7 @@ test('paper order tickets exist only on dedicated stock pages',()=>{
 });
 
 test('header search and tickers use supported symbols and verified quotes only',()=>{
-  assert.match(app,/import \{ STARTING_CASH_CENTS, STOCKS \}/);
+  assert.match(app,/import \{ STOCKS \}/);
   assert.match(app,/quotes\.find\(q=>q\.symbol===symbol\)/);
   assert.match(app,/STOCKS\.filter\(q=>/);
   assert.match(app,/onKeyDown=\{event=>\{/);
