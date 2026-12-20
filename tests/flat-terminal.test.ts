@@ -28,14 +28,16 @@ test('the last stylesheet uses neutral black and white with selective market acc
   assert.match(goals,/conic-gradient\(#28d77b/);
 });
 
-test('Trade prioritizes the chart and places the stock list in a right rail',()=>{
+test('Markets has assets on the left, the chart in the middle, and pulse on the right',()=>{
   assert.match(market,/className="trade-terminal-workspace"/);
   const overview=market.indexOf('className="panel trade-market-overview"');
   const stocks=market.indexOf('className="panel trade-market-list"');
-  assert.ok(overview>=0&&stocks>overview);
-  assert.match(css,/\.trade-terminal-workspace\{\s*display:grid;grid-template-columns:minmax\(0,2\.5fr\) minmax\(330px,1fr\)/);
-  assert.match(css,/grid-template-columns:minmax\(0,2\.72fr\) minmax\(350px,1fr\)/);
-  assert.match(css,/\.trade-terminal-main\{\s*grid-template-rows:34px 62px minmax\(0,1fr\)!important/);
+  const pulse=market.indexOf('<MarketPulse');
+  assert.ok(stocks>=0&&stocks<overview&&overview<pulse);
+  const workspace=read('src/workspace.css');
+  assert.match(workspace,/\.trade-market-list \{ grid-area: 1 \/ 1; \}/);
+  assert.match(workspace,/\.trade-market-overview \{ grid-area: 1 \/ 2; \}/);
+  assert.match(workspace,/\.overview-pulse-panel \{ grid-area: 1 \/ 3; \}/);
   assert.match(css,/\.trade-market-overview-body\{\s*display:flex!important;flex-direction:column/);
   assert.match(css,/\.trade-market-table-symbol-details small/);
   assert.match(market,/trade-market-table-symbol-details/);

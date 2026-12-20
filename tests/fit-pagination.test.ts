@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isCompactPager, pageCapacity } from '../src/FitPager';
+import { isCompactPager, listPageSize, pageCapacity } from '../src/FitPager';
 
 test('pagination fits only whole rows in the observed space',()=>{
   assert.equal(pageCapacity(420,70),6);
@@ -27,4 +27,12 @@ test('desktop portfolio capacity uses viewport breakpoint rather than the narrow
   assert.equal(isCompactPager(904,1536,930),true);
   assert.equal(isCompactPager(600,900,930,true),true);
   assert.equal(isCompactPager(340,390,930,true),true);
+});
+
+test('a list scrolls if showing controls would leave room for only one row',()=>{
+  assert.equal(listPageSize(7,100,40,31),0);
+  assert.equal(listPageSize(7,111,40,31),2);
+  assert.equal(listPageSize(7,320,40,31),0);
+  assert.equal(listPageSize(1,25,40,31),0);
+  assert.equal(listPageSize(7,185,70,28,32),0);
 });

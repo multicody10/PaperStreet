@@ -12,7 +12,7 @@ export type DashboardProps = {
   selectedSymbol:SymbolCode;setSelectedSymbol:(symbol:SymbolCode)=>void;
   onOpenStock:(symbol:SymbolCode)=>void;onNavigate:(page:'portfolio'|'challenges'|'trade')=>void;onHistory:()=>void;
   selected?:Quote;history?:ChartHistory;historyError?:string;
-  range:HistoryRange;setRange:(range:HistoryRange)=>void;onSummary:()=>void;
+  range:HistoryRange;setRange:(range:HistoryRange)=>void;
 };
 const percentage = (x:number)=>`${x>0?'+':''}${x.toFixed(2)}%`;
 const currencyDelta = (cents:number)=>`${cents>0?'+':''}${money(cents)}`;
@@ -78,7 +78,7 @@ export function TradingDashboard(p:DashboardProps) {
   return <div className="terminal-dashboard reference-dashboard" aria-label="Trading dashboard">
     <div className="workspace-title dashboard-title">
       <BarChart3 aria-hidden="true"/><h1>Dashboard</h1>
-      <button type="button" className="workspace-action" onClick={p.onSummary}>Account overview <ChevronRight size={14}/></button>
+
     </div>
     <div className="terminal-summary">
       <div className="panel terminal-summary-card terminal-equity">
@@ -144,7 +144,7 @@ export function TradingDashboard(p:DashboardProps) {
     <div className="terminal-lower" data-section={section}>
       <DashCard className="terminal-bottom-goals" title="Goals & achievements" icon={<Target size={18}/>}
         action={<button className="terminal-more" type="button" onClick={()=>p.onNavigate('challenges')}>View all <ChevronRight size={14}/></button>}>
-        <FitPager items={activeAchievements} rowHeight={35} compactRowHeight={35} empty="No achievements yet"
+        <FitPager continuous items={activeAchievements} rowHeight={35} compactRowHeight={35} empty="No achievements yet"
           render={items=><div className="terminal-goals-list">{items.map(a=><div key={a.code} className={'terminal-goal-row '+(a.unlockedAt?'complete':'')}>
             <span className="terminal-goal-icon">{a.unlockedAt?<CheckCircle2 size={15}/>:<Target size={14}/>}</span>
             <span className="terminal-goal-desc"><strong>{a.title}</strong><i><b style={{width:Math.min(100,a.progress/Math.max(1,a.target)*100)+'%'}}/></i></span>
@@ -168,7 +168,7 @@ export function TradingDashboard(p:DashboardProps) {
         </div>
         {activityMode==='positions'?<>
           <div className="terminal-position-head"><span>Symbol</span><span>Qty</span><span>Last</span><span>P/L</span></div>
-          <FitPager key="positions" items={openPositions} rowHeight={39} compactRowHeight={39} empty="No open positions"
+          <FitPager continuous key="positions" items={openPositions} rowHeight={39} compactRowHeight={39} empty="No open positions"
             render={items=><div className="terminal-position-list">{items.map(pos=><div key={pos.symbol} className="terminal-position-row">
               <strong className="terminal-position-symbol"><StockMark symbol={pos.symbol}/>{pos.symbol}</strong>
               <span>{pos.shares}{pos.short?' S':''}</span><span>{money(pos.quote.priceCents)}</span>
@@ -176,7 +176,7 @@ export function TradingDashboard(p:DashboardProps) {
             </div>)}</div>}/>
         </>:<>
           <div className="terminal-trades-head"><span>Time</span><span>Symbol</span><span>Side</span><span>Qty</span></div>
-          <FitPager key="trades" items={p.trades} rowHeight={39} compactRowHeight={39} empty="No completed trades"
+          <FitPager continuous key="trades" items={p.trades} rowHeight={39} compactRowHeight={39} empty="No completed trades"
             render={items=><div className="terminal-trades-list">{items.map(t=><div key={t.id} className="terminal-trades-row">
               <span>{new Date(t.executedAt*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>
               <strong>{t.symbol}</strong><b className={isBuySide(t.side)?'buy':'sell'}>{orderLabel(t.side)}</b>

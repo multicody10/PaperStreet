@@ -5,7 +5,8 @@ import { pageCapacity } from '../src/FitPager';
 
 const read = (path: string) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const main = read('src/main.tsx');
-const overview = read('src/Overview.tsx');
+const trade = read('src/TradeTerminal.tsx');
+const workspace = read('src/workspace.css');
 const panels = read('src/OverviewPanels.tsx');
 const viewport = read('src/viewport-fit.css');
 const legacyFit = read('src/fit.css');
@@ -20,16 +21,11 @@ test('the last stylesheet constrains all routed pages to the Discord viewport', 
   assert.doesNotMatch(viewport, /overflow:(?:auto|scroll)/);
 });
 
-test('Overview partitions its contents into finite sections rather than a vertical feed', () => {
-  for (const section of ["'summary'", "'markets'", "'account'", "'activity'"])
-    assert.ok(overview.includes(section), 'missing section ' + section);
-  assert.match(overview, /<SectionTabs items=\{sections\}/);
-  assert.match(overview, /overview-focus/);
-  assert.match(overview, /overview-summary-layout/);
-  assert.match(overview, /overview-pane-grid/);
-  assert.match(overview, /overview-mobile-subtabs/);
-  assert.match(overview, /data-mobile-panel=\{detail\}/);
-  assert.doesNotMatch(overview, /overflow:auto|overflow:scroll/);
+test('small Markets layouts can select assets, the chart, and market pulse', () => {
+  assert.match(trade, /\{id:'overview',label:'Chart'\}/);
+  assert.match(trade, /\{id:'stocks',label:'All stocks'\}/);
+  assert.match(trade, /\{id:'pulse',label:'Market pulse'\}/);
+  assert.match(workspace, /@media \(max-width: 959px\)[\s\S]*?data-section="pulse"[\s\S]*?\.overview-pulse-panel/);
 });
 
 test('market, positions, rankings, trade history and movers paginate to measured height', () => {

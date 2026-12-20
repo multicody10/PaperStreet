@@ -83,7 +83,7 @@ function RelatedStocks({symbol,quotes,openStock}:{symbol:SymbolCode;quotes:Quote
   const rows=STOCK_PROFILES[symbol].peers.map(s=>quotes.find(q=>q.symbol===s)).filter((q):q is Quote=>!!q);
   return <section className="panel stock-terminal-related">
     <div className="stock-terminal-heading"><h2><Layers size={17}/> Related stocks</h2></div>
-    <FitPager items={rows} rowHeight={43} compactRowHeight={42} empty="Related quotes unavailable"
+    <FitPager continuous items={rows} empty="Related quotes unavailable"
       render={items=><div className="stock-terminal-related-list">{items.map(q=><button type="button"
         key={q.symbol} className="stock-terminal-related-row" onClick={()=>openStock(q.symbol)}>
         <StockMark symbol={q.symbol} className="stock-terminal-peer-badge"/><strong>{q.symbol}</strong>
@@ -98,7 +98,7 @@ function StockActivity({symbol,trades}:{symbol:SymbolCode;trades:Trade[]}){
   const selected=trades.filter(t=>t.symbol===symbol).sort((a,b)=>b.executedAt-a.executedAt||b.id-a.id);
   return <section className="panel stock-terminal-activity">
     <div className="stock-terminal-heading"><h2><Clock3 size={17}/> Your {symbol} trades</h2><span>{selected.length} fills</span></div>
-    <FitPager items={selected} rowHeight={43} compactRowHeight={44} empty={'No '+symbol+' trades yet'}
+    <FitPager continuous items={selected} empty={'No '+symbol+' trades yet'}
       render={items=><div className="stock-terminal-activity-list">{items.map(t=><div className="stock-terminal-activity-row" key={t.id}>
         <span className={isBuySide(t.side)?'buy':'sell'}>{isBuySide(t.side)?<ArrowDownLeft size={14}/>:<ArrowUpRight size={14}/>}</span>
         <div><strong>{orderLabel(t.side)} {t.shares} shares</strong><small>{new Date(t.executedAt*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</small></div>
